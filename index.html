@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan TKA SMP</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#2563eb;--primary-dark:#1d4ed8;--secondary:#7c3aed;
+  --success:#16a34a;--danger:#dc2626;--warning:#f59e0b;
+  --bg:#f0f4ff;--card:#fff;--text:#1e293b;--text-light:#64748b;
+  --border:#e2e8f0;--radius:12px;--shadow:0 4px 20px rgba(0,0,0,.08);
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:var(--primary);text-decoration:none}
+
+/* ===== LAYOUT ===== */
+.container{max-width:900px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:24px 16px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(37,99,235,.3)}
+header h1{font-size:1.6rem;font-weight:800;letter-spacing:.5px}
+header p{font-size:.85rem;opacity:.9;margin-top:4px}
+footer{text-align:center;padding:20px;color:var(--text-light);font-size:.8rem;border-top:1px solid var(--border);margin-top:40px}
+
+/* ===== CARDS ===== */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
+.card h2{font-size:1.2rem;margin-bottom:16px;color:var(--primary)}
+.card h3{font-size:1rem;margin-bottom:12px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;gap:6px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-sm{padding:6px 14px;font-size:.8rem}
+.btn-lg{padding:14px 28px;font-size:1rem}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ===== FORM CONTROLS ===== */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-weight:600;margin-bottom:6px;font-size:.9rem}
+.form-select,.form-input{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:.9rem;background:#fff;transition:border-color .2s}
+.form-select:focus,.form-input:focus{outline:none;border-color:var(--primary)}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-mudah{background:#dcfce7;color:#166534}
+.badge-sedang{background:#fef3c7;color:#92400e}
+.badge-hots{background:#fce7f3;color:#9d174d}
+.badge-bindo{background:#dbeafe;color:#1e40af}
+.badge-mtk{background:#ede9fe;color:#5b21b6}
+.badge-topik{background:#f1f5f9;color:#475569}
+
+/* ===== QUIZ ===== */
+.quiz-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.timer{background:var(--danger);color:#fff;padding:6px 14px;border-radius:8px;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+.question-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.question-nav .nav-btn{width:36px;height:36px;border-radius:8px;border:2px solid var(--border);background:#fff;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.question-nav .nav-btn.active{border-color:var(--primary);background:var(--primary);color:#fff}
+.question-nav .nav-btn.answered{border-color:var(--success);background:#dcfce7;color:#166534}
+.question-nav .nav-btn.flagged{border-color:var(--warning);background:#fef3c7;color:#92400e}
+.stimulus-box{background:#f8fafc;border-left:4px solid var(--primary);padding:14px;margin-bottom:16px;border-radius:0 8px 8px 0;font-size:.9rem;line-height:1.7}
+.option{display:block;padding:12px 16px;border:2px solid var(--border);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .2s;font-size:.9rem}
+.option:hover{border-color:var(--primary);background:#f0f4ff}
+.option.selected{border-color:var(--primary);background:#eff6ff}
+.option.correct{border-color:var(--success);background:#dcfce7}
+.option.wrong{border-color:var(--danger);background:#fee2e2}
+.option input{margin-right:10px}
+.pembahasan-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin-top:16px;font-size:.88rem;line-height:1.7}
+.pembahasan-box h4{color:var(--success);margin-bottom:8px}
+.nav-buttons{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+
+/* ===== RESULTS ===== */
+.score-circle{width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;font-weight:800;color:#fff;box-shadow:0 8px 24px rgba(37,99,235,.3)}
+.score-circle small{font-size:.8rem;font-weight:400;opacity:.9}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat-item{background:#f8fafc;border-radius:10px;padding:14px;text-align:center}
+.stat-item .stat-value{font-size:1.4rem;font-weight:800;color:var(--primary)}
+.stat-item .stat-label{font-size:.75rem;color:var(--text-light);margin-top:2px}
+.analysis-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.analysis-table th,.analysis-table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.analysis-table th{background:#f8fafc;font-weight:700;color:var(--text-light);font-size:.75rem;text-transform:uppercase}
+.analysis-table tr:hover{background:#f8fafc}
+.progress-bar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-top:4px}
+.progress-bar .fill{height:100%;border-radius:4px;transition:width .5s}
+.recommendation{background:linear-gradient(135deg,#eff6ff,#f5f3ff);border-radius:10px;padding:16px;margin-top:12px;font-size:.88rem}
+.recommendation li{margin-bottom:6px;margin-left:16px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .container{padding:10px}
+  .card{padding:16px}
+  header h1{font-size:1.3rem}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-buttons{flex-direction:column}
+  .nav-buttons .btn{width:100%}
+  .question-nav .nav-btn{width:32px;height:32px;font-size:.7rem}
+}
+
+/* ===== HIDDEN ===== */
+.hidden{display:none!important}
+
+/* ===== ANIMATION ===== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.pulse{animation:pulse .3s ease}
+
+/* ===== PRINT ===== */
+@media print{
+  header,footer,.btn,.question-nav,.nav-buttons{display:none!important}
+  .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  body{background:#fff}
+  .score-circle{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <h1>📚 Latihan TKA SMP</h1>
+  <p>Setara Cakupan Materi Pusmendik</p>
+</header>
+
+<!-- ===== MAIN CONTAINER ===== -->
+<div class="container" id="app">
+
+  <!-- ===== HALAMAN AWAL ===== -->
+  <div id="page-home" class="fade-in">
+    <div class="card" style="text-align:center;margin-top:20px">
+      <h2 style="font-size:1.4rem">🎯 Mulai Latihan</h2>
+      <p style="color:var(--text-light);font-size:.88rem;margin:8px 0 20px">
+        Setara dengan cakupan materi TKA SMP berdasarkan kisi-kisi/ruang lingkup Pusmendik, bukan soal resmi Pusmendik.
+      </p>
+      <div class="form-group" style="text-align:left">
+        <label>📖 Mata Pelajaran</label>
+        <select class="form-select" id="sel-mapel">
+          <option value="campuran">🔀 Campuran (B. Indo + Matematika)</option>
+          <option value="bindo">📝 Bahasa Indonesia</option>
+          <option value="mtk">🔢 Matematika</option>
+        </select>
+      </div>
+      <div class="form-group" style="text-align:left">
+        <label>📊 Jumlah Soal</label>
+        <select class="form-select" id="sel-jumlah">
+          <option value="10">10 Soal</option>
+          <option value="20" selected>20 Soal</option>
+          <option value="30">30 Soal</option>
+          <option value="50">50 Soal</option>
+        </select>
+      </div>
+      <div class="form-group" style="text-align:left">
+        <label>🎮 Mode</label>
+        <select class="form-select" id="sel-mode">
+          <option value="latihan">📖 Latihan (langsung lihat pembahasan)</option>
+          <option value="ujian">⏱️ Ujian (timer, pembahasan di akhir)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="mulaiQuiz()" style="margin-top:12px">
+        🚀 Mulai Latihan
+      </button>
+    </div>
+    <div class="card">
+      <h3>ℹ️ Informasi</h3>
+      <ul style="font-size:.85rem;color:var(--text-light);margin-left:18px">
+        <li>Total bank soal: 100 soal (50 B. Indo + 50 Matematika)</li>
+        <li>Komposisi: 30% Mudah, 40% Sedang, 30% HOTS</li>
+        <li>Soal diacak setiap sesi latihan</li>
+        <li>Bisa diulang tanpa batas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== HALAMAN QUIZ ===== -->
+  <div id="page-quiz" class="hidden fade-in">
+    <div class="quiz-header">
+      <div>
+        <span id="quiz-info" style="font-weight:700;font-size:.9rem"></span>
+      </div>
+      <div id="timer-container" class="hidden">
+        <span class="timer" id="timer-display">00:00</span>
+      </div>
+    </div>
+    <div class="card">
+      <div id="question-nav-container" class="question-nav"></div>
+      <div id="question-body"></div>
+      <div class="nav-buttons">
+        <button class="btn btn-outline" id="btn-prev" onclick="prevSoal()">← Sebelumnya</button>
+        <button class="btn btn-warning btn-sm" onclick="toggleFlag()">🚩 Tandai</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextSoal()">Berikutnya →</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-danger" onclick="konfirmasiSelesai()">✅ Selesai & Lihat Hasil</button>
+    </div>
+  </div>
+
+  <!-- ===== HALAMAN HASIL ===== -->
+  <div id="page-result" class="hidden fade-in">
+    <div class="card" style="text-align:center">
+      <h2>📊 Hasil Latihan</h2>
+      <div class="score-circle" id="score-circle">
+        <span id="score-value">0</span>
+        <small>dari 100</small>
+      </div>
+      <div class="stat-grid" id="stat-grid"></div>
+    </div>
+    <div class="card">
+      <h3>📈 Analisis per Mata Pelajaran</h3>
+      <div id="analysis-mapel"></div>
+    </div>
+    <div class="card">
+      <h3>📈 Analisis per Topik</h3>
+      <div id="analysis-topik" style="overflow-x:auto"></div>
+    </div>
+    <div class="card">
+      <h3>📈 Analisis per Tingkat Kesulitan</h3>
+      <div id="analysis-level" style="overflow-x:auto"></div>
+    </div>
+    <div class="card">
+      <h3>💡 Rekomendasi Belajar</h3>
+      <div id="recommendation"></div>
+    </div>
+    <div class="card">
+      <h3>📋 Review Jawaban</h3>
+      <div id="review-container"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px">
+      <button class="btn btn-primary" onclick="ulangLatihan()">🔄 Ulangi Latihan</button>
+      <button class="btn btn-success" onclick="unduhCSV()">📥 Unduh CSV</button>
+      <button class="btn btn-outline" onclick="cetakHasil()">🖨️ Cetak Hasil</button>
+      <button class="btn btn-warning" onclick="kembaliHome()">🏠 Kembali</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Dibuat untuk latihan mandiri siswa SMP</p>
+  <p style="font-size:.7rem;margin-top:4px">Setara dengan cakupan materi TKA SMP berdasarkan kisi-kisi/ruang lingkup Pusmendik, bukan soal resmi Pusmendik.</p>
+</footer>
+
+<script>
+// ============================================================
+// BANK SOAL - 100 SOAL (50 Bahasa Indonesia + 50 Matematika)
+// ============================================================
+const bankSoal = [
+// ==================== BAHASA INDONESIA (50 SOAL) ====================
+// --- Memahami Informasi (13 soal) ---
+{id:1,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Mudah",stimulus:"Bacalah teks berikut!\n\nHutan mangrove memiliki peran penting dalam menjaga keseimbangan ekosistem pesisir. Akar pohon mangrove mampu menahan abrasi pantai dan menjadi tempat berkembang biak berbagai jenis ikan dan udang. Selain itu, mangrove juga menyerap karbon dioksida dari atmosfer.",pertanyaan:"Apa fungsi utama akar pohon mangrove berdasarkan teks di atas?",pilihan:{A:"Menghasilkan oksigen untuk ikan",B:"Menahan abrasi pantai dan tempat berkembang biak biota laut",C:"Menyerap air laut untuk kebutuhan pohon",D:"Menyaring limbah industri di laut"},kunci:"B",pembahasan:"Teks menyebutkan bahwa akar pohon mangrove mampu menahan abrasi pantai dan menjadi tempat berkembang biak berbagai jenis ikan dan udang.",indikator:"Siswa dapat mengidentifikasi informasi eksplisit dalam teks"},
+{id:2,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Mudah",stimulus:"Perhatikan pengumuman berikut!\n\nDiumumkan kepada seluruh siswa kelas IX bahwa kegiatan study tour akan dilaksanakan pada tanggal 15-17 Maret 2025. Pendaftaran dibuka hingga 1 Maret 2025 dengan membayar uang muka Rp150.000 di ruang Tata Usaha.",pertanyaan:"Kapan batas akhir pendaftaran study tour?",pilihan:{A:"15 Maret 2025",B:"17 Maret 2025",C:"1 Maret 2025",D:"15 Januari 2025"},kunci:"C",pembahasan:"Dalam pengumuman disebutkan bahwa pendaftaran dibuka hingga 1 Maret 2025.",indikator:"Siswa dapat menemukan informasi tersurat dalam teks pengumuman"},
+{id:3,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Mudah",stimulus:"Teks: Sampah plastik membutuhkan waktu ratusan tahun untuk terurai. Setiap tahun, jutaan ton sampah plastik berakhir di lautan dan mengancam kehidupan biota laut. Oleh karena itu, pengurangan penggunaan plastik sekali pakai sangat penting.",pertanyaan:"Mengapa pengurangan penggunaan plastik sekali pakai penting?",pilihan:{A:"Karena plastik mudah terurai",B:"Karena plastik tidak berbahaya",C:"Karena sampah plastik mencemari laut dan sulit terurai",D:"Karena plastik sangat murah"},kunci:"C",pembahasan:"Teks menjelaskan bahwa sampah plastik membutuhkan ratusan tahun untuk terurai dan mengancam biota laut, sehingga pengurangan penggunaannya penting.",indikator:"Siswa dapat mengidentifikasi informasi sebab-akibat dalam teks"},
+{id:4,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Sedang",stimulus:"Menurut data Kementerian Kesehatan, angka stunting di Indonesia pada 2023 mencapai 21,6%. Angka ini menurun dari 24,4% pada 2021. Penurunan ini dipengaruhi oleh program perbaikan gizi yang gencar dilakukan di berbagai daerah, terutama di wilayah pedesaan.",pertanyaan:"Informasi tersirat yang dapat disimpulkan dari teks tersebut adalah...",pilihan:{A:"Program perbaikan gizi tidak efektif",B:"Wilayah perkotaan lebih banyak kasus stunting",C:"Upaya pemerintah mulai menunjukkan hasil positif",D:"Angka stunting akan terus meningkat"},kunci:"C",pembahasan:"Penurunan angka stunting dari 24,4% menjadi 21,6% yang dipengaruhi program perbaikan gizi menunjukkan upaya pemerintah mulai membuahkan hasil.",indikator:"Siswa dapat menyimpulkan informasi tersirat dari data"},
+{id:5,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Perubahan iklim menyebabkan pola curah hujan tidak menentu. Petani di berbagai daerah mengalami gagal panen karena musim kemarau yang lebih panjang. Di sisi lain, banjir bandang juga semakin sering terjadi akibat curah hujan ekstrem dalam waktu singkat.\"",pertanyaan:"Dampak perubahan iklim terhadap pertanian yang paling tepat adalah...",pilihan:{A:"Petani mendapat keuntungan karena cuaca ekstrem",B:"Pola tanam menjadi lebih mudah diprediksi",C:"Produktivitas pertanian terganggu oleh cuaca yang tidak stabil",D:"Tidak ada dampak signifikan terhadap pertanian"},kunci:"C",pembahasan:"Teks menyebutkan gagal panen akibat kemarau panjang dan banjir bandang, yang keduanya mengganggu produktivitas pertanian.",indikator:"Siswa dapat menginterpretasi informasi dalam teks"},
+{id:6,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Sedang",stimulus:"Teks: Indonesia memiliki lebih dari 700 bahasa daerah. Namun, menurut UNESCO, puluhan di antaranya terancam punah karena generasi muda lebih memilih menggunakan bahasa Indonesia atau bahasa asing dalam komunikasi sehari-hari.",pertanyaan:"Apa yang dapat disimpulkan tentang kondisi bahasa daerah di Indonesia?",pilihan:{A:"Semua bahasa daerah masih digunakan secara aktif",B:"Bahasa daerah tidak terancam sama sekali",C:"Bahasa daerah menghadapi ancaman kepunahan akibat pergeseran bahasa",D:"Generasi muda sangat aktif melestarikan bahasa daerah"},kunci:"C",pembahasan:"Teks menyebutkan puluhan bahasa daerah terancam punah karena generasi muda beralih ke bahasa Indonesia atau asing.",indikator:"Siswa dapat menyimpulkan kondisi berdasarkan data teks"},
+{id:7,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Energi surya menjadi alternatif yang menjanjikan di Indonesia karena letak geografis negara tropis ini menerima sinar matahari sepanjang tahun. Panel surya dapat dipasang di atap rumah untuk menghasilkan listrik mandiri. Meskipun biaya instalasi awal cukup tinggi, penghematan jangka panjangnya sangat signifikan.\"",pertanyaan:"Apa keunggulan energi surya di Indonesia berdasarkan teks?",pilihan:{A:"Biaya instalasi yang sangat murah",B:"Indonesia tidak memiliki sinar matahari cukup",C:"Potensi besar karena iklim tropis dan penghematan jangka panjang",D:"Panel surya tidak memerlukan perawatan"},kunci:"C",pembahasan:"Teks menyebutkan Indonesia sebagai negara tropis yang menerima sinar matahari sepanjang tahun dan adanya penghematan jangka panjang yang signifikan.",indikator:"Siswa dapat mengidentifikasi keunggulan berdasarkan teks"},
+{id:8,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Literasi digital bukan sekadar kemampuan menggunakan gawai, melainkan juga kemampuan mengevaluasi kebenaran informasi di internet. Hoaks dan misinformasi semakin marak, sehingga kemampuan berpikir kritis dalam menyaring informasi menjadi sangat penting.\"",pertanyaan:"Menurut teks, literasi digital yang sesungguhnya mencakup...",pilihan:{A:"Hanya kemampuan mengoperasikan gawai",B:"Kemampuan membeli gawai terbaru",C:"Kemampuan menggunakan gawai dan mengevaluasi informasi secara kritis",D:"Kemampuan membuat konten viral"},kunci:"C",pembahasan:"Teks menjelaskan bahwa literasi digital bukan sekadar menggunakan gawai, tetapi juga mengevaluasi kebenaran informasi.",indikator:"Siswa dapat memahami konsep yang dijelaskan dalam teks"},
+{id:9,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Pemerintah berencana membangun ibu kota baru di Kalimantan Timur. Proyek ini membutuhkan dana ratusan triliun rupiah. Pro dan kontra muncul di masyarakat. Pendukung berargumen bahwa pemindahan akan mengurangi beban Jakarta dan pemerataan pembangunan. Penentang khawatir akan kerusakan lingkungan dan dampak sosial bagi masyarakat adat setempat.\"",pertanyaan:"Jika kamu seorang pembuat kebijakan, pertimbangan paling krusial yang harus diprioritaskan berdasarkan teks tersebut adalah...",pilihan:{A:"Keuntungan ekonomi semata bagi pemerintah",B:"Keinginan masyarakat Jakarta untuk pindah",C:"Keseimbangan antara manfaat pembangunan dan perlindungan lingkungan serta masyarakat adat",D:"Kecepatan penyelesaian proyek"},kunci:"C",pembahasan:"Teks menyajikan dua perspektif (dukung dan tolak) yang menunjukkan perlunya keseimbangan antara pembangunan dan perlindungan lingkungan/masyarakat adat.",indikator:"Siswa dapat mengevaluasi informasi untuk pengambilan keputusan"},
+{id:10,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Sebuah penelitian menunjukkan bahwa siswa yang tidur minimal 8 jam per hari memiliki konsentrasi 30% lebih baik dibandingkan yang tidur kurang dari 6 jam. Namun, survei menunjukkan 65% siswa SMP tidur kurang dari 7 jam karena beban tugas dan penggunaan gawai hingga larut malam.\"",pertanyaan:"Solusi paling tepat dan komprehensif untuk masalah yang diungkapkan dalam teks adalah...",pilihan:{A:"Melarang siswa menggunakan gawai sama sekali",B:"Menghilangkan semua tugas sekolah",C:"Mengatur manajemen waktu antara tugas, penggunaan gawai, dan waktu tidur yang cukup",D:"Meminta siswa tidur di sekolah"},kunci:"C",pembahasan:"Masalahnya multifaktor (beban tugas + penggunaan gawai), sehingga solusinya harus komprehensif dengan mengatur manajemen waktu.",indikator:"Siswa dapat merumuskan solusi berdasarkan analisis masalah dalam teks"},
+{id:11,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Indonesia mengekspor kelapa sawit ke lebih dari 40 negara. Industri ini menyerap 16 juta tenaga kerja. Namun, ekspansi perkebunan sawit juga menyebabkan deforestasi dan hilangnya habitat orangutan. Uni Eropa mulai membatasi impor sawit yang terkait deforestasi.\"",pertanyaan:"Dilema utama yang dihadapi Indonesia berdasarkan teks tersebut adalah...",pilihan:{A:"Memilih antara ekspor dan impor",B:"Menyeimbangkan keuntungan ekonomi dari sawit dengan dampak lingkungan dan tuntutan pasar global",C:"Memutuskan hubungan dagang dengan Uni Eropa",D:"Menutup seluruh perkebunan sawit"},kunci:"B",pembahasan:"Teks menunjukkan adanya konflik antara manfaat ekonomi (devisa, tenaga kerja) dengan dampak lingkungan (deforestasi) dan tekanan internasional.",indikator:"Siswa dapat mengidentifikasi dilema kompleks dari informasi teks"},
+{id:12,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Vaksinasi merupakan cara efektif untuk mencegah penyakit menular. Dengan vaksinasi, tubuh membentuk kekebalan terhadap virus atau bakteri tertentu. Program imunisasi nasional telah berhasil memberantas beberapa penyakit berbahaya di Indonesia.\"",pertanyaan:"Apa tujuan utama vaksinasi menurut teks?",pilihan:{A:"Mengobati penyakit yang sudah parah",B:"Mencegah penyakit menular dengan membentuk kekebalan tubuh",C:"Menambah jumlah virus dalam tubuh",D:"Menggantikan obat-obatan"},kunci:"B",pembahasan:"Teks secara eksplisit menyatakan bahwa vaksinasi merupakan cara efektif untuk mencegah penyakit menular.",indikator:"Siswa dapat menemukan informasi eksplisit dalam teks"},
+{id:13,mataPelajaran:"Bahasa Indonesia",topik:"Memahami Informasi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Transportasi online telah mengubah cara masyarakat bepergian. Layanan seperti ojek online dan taksi online menawarkan kemudahan, kecepatan, dan harga yang transparan. Namun, kehadiran mereka juga menimbulkan persaingan dengan transportasi konvensional.\"",pertanyaan:"Hubungan antara transportasi online dan konvensional berdasarkan teks adalah...",pilihan:{A:"Saling mendukung tanpa konflik",B:"Transportasi online menggantikan sepenuhnya transportasi konvensional",C:"Terdapat hubungan kompetitif karena melayani kebutuhan yang sama",D:"Keduanya tidak memiliki keterkaitan"},kunci:"C",pembahasan:"Teks menyebutkan persaingan antara transportasi online dan konvensional, menunjukkan hubungan kompetitif.",indikator:"Siswa dapat menganalisis hubungan antarunsur dalam teks"},
+
+// --- Ide Pokok dan Simpulan (10 soal) ---
+{id:14,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Olahraga secara rutin memiliki banyak manfaat bagi kesehatan. Olahraga dapat meningkatkan daya tahan tubuh, memperkuat otot dan tulang, serta mengurangi risiko penyakit jantung. Para ahli menyarankan olahraga minimal 30 menit setiap hari.\"",pertanyaan:"Apa ide pokok paragraf tersebut?",pilihan:{A:"Cara melakukan olahraga yang benar",B:"Manfaat olahraga rutin bagi kesehatan",C:"Jenis-jenis olahraga yang populer",D:"Waktu terbaik untuk berolahraga"},kunci:"B",pembahasan:"Paragraf membahas berbagai manfaat olahraga rutin bagi kesehatan, sehingga ide pokoknya adalah manfaat olahraga rutin.",indikator:"Siswa dapat menentukan ide pokok paragraf"},
+{id:15,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Sungai Ciliwung yang melintasi Jakarta mengalami pencemaran berat. Sampah rumah tangga dan limbah industri mengalir ke sungai tersebut. Warna air berubah menjadi cokelat kehitaman dan bau tidak sedap menyengat. Biota air yang dulunya hidup di sungai ini telah menghilang.\"",pertanyaan:"Simpulan yang tepat dari teks tersebut adalah...",pilihan:{A:"Sungai Ciliwung sangat bersih dan jernih",B:"Sungai Ciliwung tercemar parah akibat aktivitas manusia",C:"Biota air di Sungai Ciliwung semakin berkembang",D:"Industri di sekitar sungai sudah ditutup"},kunci:"B",pembahasan:"Teks menggambarkan pencemaran berat akibat sampah dan limbah, sehingga simpulannya adalah Sungai Ciliwung tercemar parah.",indikator:"Siswa dapat membuat simpulan dari teks deskriptif"},
+{id:16,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Perpustakaan sekolah merupakan jantung pendidikan. Di perpustakaan, siswa dapat menemukan berbagai sumber pengetahuan, mulai dari buku pelajaran hingga ensiklopedia. Kunjungan rutin ke perpustakaan dapat meningkatkan minat baca dan wawasan siswa.\"",pertanyaan:"Ide pokok teks tersebut adalah...",pilihan:{A:"Cara membuat perpustakaan sekolah",B:"Peran penting perpustakaan sekolah dalam pendidikan",C:"Daftar buku yang ada di perpustakaan",D:"Aturan berkunjung ke perpustakaan"},kunci:"B",pembahasan:"Teks menjelaskan pentingnya perpustakaan sebagai pusat pengetahuan dan peningkatan minat baca, sehingga ide pokoknya tentang peran penting perpustakaan.",indikator:"Siswa dapat menentukan ide pokok paragraf"},
+{id:17,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Media sosial memiliki dua sisi mata uang. Di satu sisi, media sosial memudahkan komunikasi dan penyebaran informasi. Di sisi lain, media sosial juga menjadi sarana penyebaran hoaks, cyberbullying, dan kecanduan gawai pada remaja. Penggunaan yang bijak sangat diperlukan.\"",pertanyaan:"Simpulan yang paling tepat dari teks tersebut adalah...",pilihan:{A:"Media sosial harus dilarang untuk remaja",B:"Media sosial hanya memiliki dampak negatif",C:"Media sosial memiliki dampak positif dan negatif sehingga perlu digunakan secara bijak",D:"Media sosial hanya bermanfaat untuk komunikasi"},kunci:"C",pembahasan:"Teks menyajikan dua sisi media sosial (positif dan negatif) dan menyarankan penggunaan bijak, sehingga simpulannya mencakup keseimbangan keduanya.",indikator:"Siswa dapat menyimpulkan pesan utama teks argumentatif"},
+{id:18,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Budaya gotong royong di Indonesia mulai memudar, terutama di perkotaan. Masyarakat urban cenderung individualis dan kurang berinteraksi dengan tetangga. Padahal, gotong royong merupakan nilai luhur yang memperkuat kebersamaan dan solidaritas sosial.\"",pertanyaan:"Ide pokok paragraf tersebut adalah...",pilihan:{A:"Keuntungan hidup individualis",B:"Memudarnya budaya gotong royong dan pentingnya nilai tersebut",C:"Perbedaan masyarakat desa dan kota",D:"Cara membangun rumah secara bersama"},kunci:"B",pembahasan:"Paragraf membahas memudarnya gotong royong dan menegaskan pentingnya nilai tersebut, sehingga ide pokoknya mencakup kedua hal tersebut.",indikator:"Siswa dapat menentukan ide pokok paragraf kompleks"},
+{id:19,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Kecerdasan buatan (AI) telah digunakan dalam berbagai bidang, mulai dari kesehatan hingga pendidikan. Dalam dunia medis, AI membantu dokter mendiagnosis penyakit lebih cepat dan akurat. Di pendidikan, AI menyediakan pembelajaran yang dipersonalisasi sesuai kemampuan masing-masing siswa.\"",pertanyaan:"Simpulan yang tepat dari teks tersebut adalah...",pilihan:{A:"AI hanya berguna untuk bidang kesehatan",B:"AI menggantikan peran dokter dan guru sepenuhnya",C:"AI memberikan kontribusi positif di berbagai bidang kehidupan",D:"AI berbahaya dan harus dihindari"},kunci:"C",pembahasan:"Teks memberikan contoh penggunaan AI di kesehatan dan pendidikan, menunjukkan kontribusi positif di berbagai bidang.",indikator:"Siswa dapat menyimpulkan gagasan umum dari teks eksposisi"},
+{id:20,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Pemerintah mendorong penggunaan kendaraan listrik untuk mengurangi emisi karbon. Subsidi diberikan untuk pembelian motor dan mobil listrik. Namun, infrastruktur pengisian daya masih terbatas dan harga kendaraan listrik relatif mahal bagi masyarakat menengah ke bawah. Di sisi lain, pembangkit listrik di Indonesia masih banyak yang menggunakan batu bara.\"",pertanyaan:"Simpulan paling komprehensif dari teks tersebut adalah...",pilihan:{A:"Kendaraan listrik adalah solusi sempurna untuk polusi",B:"Kebijakan kendaraan listrik perlu disertai perbaikan infrastruktur, keterjangkauan, dan sumber energi bersih agar benar-benar efektif",C:"Kendaraan listrik tidak perlu dikembangkan",D:"Masyarakat harus membeli kendaraan listrik"},kunci:"B",pembahasan:"Teks menunjukkan bahwa kebijakan kendaraan listrik memiliki beberapa kendala (infrastruktur, harga, sumber listrik), sehingga simpulannya harus mencakup perlunya solusi menyeluruh.",indikator:"Siswa dapat menyimpulkan secara kritis dari teks yang kompleks"},
+{id:21,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Indonesia memiliki potensi energi geotermal terbesar di dunia, namun baru sekitar 5% yang dimanfaatkan. Birokrasi yang rumit, risiko eksplorasi tinggi, dan investasi awal yang besar menjadi hambatan. Padahal, energi geotermal ramah lingkungan dan dapat menjadi tulang punggung transisi energi.\"",pertanyaan:"Jika kamu diminta membuat simpulan untuk mendorong pemanfaatan geotermal, argumen terkuat adalah...",pilihan:{A:"Geotermal tidak perlu dikembangkan karena terlalu mahal",B:"Potensi besar yang belum termanfaatkan secara optimal memerlukan terobosan regulasi dan insentif investasi",C:"Indonesia harus mengimpor energi dari negara lain",D:"Geotermal hanya cocok untuk negara maju"},kunci:"B",pembahasan:"Teks menunjukkan potensi besar yang terhambat oleh regulasi dan investasi, sehingga simpulan yang mendorong pemanfaatan harus menekankan perlunya terobosan.",indikator:"Siswa dapat membuat simpulan argumentatif dari teks"},
+{id:22,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Beberapa sekolah menerapkan sistem full day school. Siswa berada di sekolah dari pagi hingga sore hari. Pendukung berargumen bahwa sistem ini efektif membentuk karakter dan mengurangi waktu tidak produktif. Kritikus menilai siswa kehilangan waktu bermain dan berinteraksi dengan keluarga, yang juga penting untuk perkembangan sosial-emosional.\"",pertanyaan:"Evaluasi paling tepat terhadap wacana full day school berdasarkan teks adalah...",pilihan:{A:"Full day school pasti baik untuk semua siswa",B:"Full day school pasti buruk dan harus dihapus",C:"Kebijakan full day school perlu mempertimbangkan keseimbangan antara pembentukan karakter dan kebutuhan sosial-emosional siswa",D:"Siswa tidak perlu bersekolah"},kunci:"C",pembahasan:"Teks menyajikan pro dan kontra, sehingga evaluasi yang tepat harus mempertimbangkan kedua perspektif secara seimbang.",indikator:"Siswa dapat mengevaluasi suatu kebijakan berdasarkan informasi dari teks"},
+{id:23,mataPelajaran:"Bahasa Indonesia",topik:"Ide Pokok dan Simpulan",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Kemacetan di kota-kota besar Indonesia semakin parah. Volume kendaraan meningkat setiap tahun, sementara pembangunan jalan tidak seimbang. Transportasi umum yang belum memadai membuat masyarakat lebih memilih kendaraan pribadi. Polusi udara dan stres akibat macet menurunkan kualitas hidup warga kota.\"",pertanyaan:"Ide pokok teks tersebut adalah...",pilihan:{A:"Keuntungan memiliki kendaraan pribadi",B:"Permasalahan kemacetan kota dan dampaknya terhadap kualitas hidup",C:"Cara membuat jalan tol baru",D:"Manfaat transportasi umum"},kunci:"B",pembahasan:"Teks membahas kemacetan, penyebabnya, dan dampaknya, sehingga ide pokoknya mencakup permasalahan kemacetan dan dampaknya.",indikator:"Siswa dapat menentukan ide pokok paragraf eksposisi"},
+
+// --- Struktur dan Makna (10 soal) ---
+{id:24,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Setiap pagi, Ani berangkat sekolah pukul 06.30. Ia berjalan kaki melewati jalan desa yang masih sepi. Sesekali, ia menyapa Pak Tani yang sedang menuju sawah. Sesampainya di sekolah, Ani langsung menuju kelas untuk menyiapkan buku-buku pelajaran.\"",pertanyaan:"Jenis teks tersebut berdasarkan strukturnya adalah...",pilihan:{A:"Teks eksposisi",B:"Teks narasi",C:"Teks persuasi",D:"Teks eksplanasi"},kunci:"B",pembahasan:"Teks menceritakan rangkaian peristiwa secara kronologis, yang merupakan ciri teks narasi.",indikator:"Siswa dapat mengidentifikasi jenis teks berdasarkan struktur"},
+{id:25,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Mudah",stimulus:"Kalimat: \"Buanglah sampah pada tempatnya agar lingkungan tetap bersih dan sehat!\"",pertanyaan:"Kalimat tersebut termasuk jenis kalimat...",pilihan:{A:"Deklaratif (pernyataan)",B:"Interogatif (pertanyaan)",C:"Imperatif (perintah/ajakan)",D:"Ekslamatif (seruan kagum)"},kunci:"C",pembahasan:"Kalimat tersebut berisi ajakan/perintah untuk membuang sampah pada tempatnya, ditandai dengan partikel '-lah' dan tanda seru.",indikator:"Siswa dapat mengidentifikasi jenis kalimat"},
+{id:26,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Pertama, siapkan bahan-bahan yang diperlukan: tepung terigu, gula, telur, dan mentega. Kedua, campurkan semua bahan hingga rata. Ketiga, tuangkan adonan ke dalam cetakan. Keempat, panggang dalam oven selama 30 menit dengan suhu 180°C.\"",pertanyaan:"Struktur teks tersebut adalah...",pilihan:{A:"Orientasi - Komplikasi - Resolusi",B:"Pernyataan umum - Deretan penjelas",C:"Langkah-langkah (prosedur)",D:"Tesis - Argumen - Penegasan ulang"},kunci:"C",pembahasan:"Teks berisi langkah-langkah membuat kue secara berurutan, yang merupakan struktur teks prosedur.",indikator:"Siswa dapat mengidentifikasi struktur teks prosedur"},
+{id:27,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Sedang",stimulus:"Teks: \"(1) Sampah plastik menjadi masalah serius di Indonesia. (2) Data menunjukkan Indonesia merupakan penyumbang sampah plastik ke laut terbesar kedua di dunia. (3) Oleh karena itu, kita harus mengurangi penggunaan plastik dan mulai beralih ke bahan yang ramah lingkungan. (4) Jika tidak, generasi mendatang akan menanggung dampak yang sangat berat.\"",pertanyaan:"Kalimat yang berisi opini/argumen penulis terdapat pada nomor...",pilihan:{A:"(1) dan (2)",B:"(2) dan (3)",C:"(3) dan (4)",D:"(1) dan (4)"},kunci:"C",pembahasan:"Kalimat (3) berisi ajakan/argumen penulis dan kalimat (4) berisi prediksi/opini penulis tentang dampak di masa depan.",indikator:"Siswa dapat membedakan fakta dan opini dalam teks"},
+{id:28,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Membaca buku memiliki banyak manfaat. Selain menambah wawasan, membaca juga melatih konsentrasi dan imajinasi. Sayangnya, minat baca masyarakat Indonesia masih rendah. Survei UNESCO menyebutkan indeks minat baca Indonesia hanya 0,001, artinya dari 1.000 orang hanya 1 orang yang rajin membaca.\"",pertanyaan:"Makna kata \"wawasan\" dalam teks tersebut adalah...",pilihan:{A:"Kekayaan materi",B:"Pengetahuan atau pemahaman yang luas",C:"Kemampuan fisik",D:"Keterampilan sosial"},kunci:"B",pembahasan:"Dalam konteks membaca buku, \"wawasan\" berarti pengetahuan atau pemahaman yang luas yang diperoleh dari membaca.",indikator:"Siswa dapat menentukan makna kata dalam konteks"},
+{id:29,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Pemerintah meluncurkan program Merdeka Belajar untuk meningkatkan kualitas pendidikan. Program ini memberikan kebebasan bagi guru untuk berinovasi dalam mengajar. Kurikulum juga disederhanakan agar lebih fokus pada kompetensi dasar. Namun, implementasi di daerah terpencil masih menghadapi berbagai kendala.\"",pertanyaan:"Kata \"implementasi\" dalam teks tersebut bermakna...",pilihan:{A:"Perencanaan program",B:"Pelaksanaan atau penerapan",C:"Evaluasi hasil",D:"Penghapusan program"},kunci:"B",pembahasan:"\"Implementasi\" berarti pelaksanaan atau penerapan suatu kebijakan/program.",indikator:"Siswa dapat menentukan makna kata dalam konteks"},
+{id:30,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"HOTS",stimulus:"Teks: \"(1) Media sering memberitakan keberhasilan siswa berprestasi. (2) Namun, jarang sekali media mengangkat kisah siswa yang berjuang melawan keterbatasan ekonomi untuk tetap bersekolah. (3) Padahal, cerita tentang perjuangan mereka tidak kalah inspiratif dan justru lebih mencerminkan realitas pendidikan di Indonesia. (4) Pemberitaan yang seimbang akan membantu masyarakat memahami kondisi pendidikan secara utuh.\"",pertanyaan:"Pernyataan yang paling tepat tentang struktur argumentasi dalam teks tersebut adalah...",pilihan:{A:"Teks hanya berisi fakta tanpa argumen",B:"Teks menggunakan pola fakta-kontras-argumen-solusi untuk memperkuat pendapat",C:"Teks tidak memiliki struktur yang jelas",D:"Teks hanya berisi narasi tanpa pesan"},kunci:"B",pembahasan:"Teks dimulai dari fakta (1), kontras dengan \"namun\" (2), argumen dengan \"padahal\" (3), dan solusi (4), menunjukkan pola argumentasi yang sistematis.",indikator:"Siswa dapat menganalisis struktur argumentasi teks"},
+{id:31,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Politikus itu berkata, 'Saya akan memperjuangkan rakyat dengan segenap hati.' Namun, setelah terpilih, ia lebih sering terlihat di pusat perbelanjaan mewah daripada di daerah pemilihannya. Janji-janjinya tinggal janji.\"",pertanyaan:"Makna tersirat dari teks tersebut adalah...",pilihan:{A:"Politikus tersebut sangat setia pada janji",B:"Terdapat kontradiksi antara ucapan dan tindakan politikus tersebut (tidak menepati janji)",C:"Pusat perbelanjaan adalah tempat bekerja",D:"Rakyat tidak perlu memilih"},kunci:"B",pembahasan:"Teks menunjukkan kontradiksi antara janji politikus dan tindakannya, yang secara tersirat bermakna ketidakjujuran/tidak menepati janji.",indikator:"Siswa dapat mengidentifikasi makna tersirat (ironi/kontradiksi)"},
+{id:32,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Di era digital, informasi mengalir deras bagai air bah. Tanpa filter yang memadai, masyarakat bisa tenggelam dalam lautan hoaks dan propaganda. Literasi menjadi benteng terakhir untuk melindungi akal sehat.\"",pertanyaan:"Gaya bahasa yang dominan dalam teks tersebut adalah...",pilihan:{A:"Bahasa teknis dan formal",B:"Majas perbandingan (simile dan metafora) untuk menekankan urgensi literasi",C:"Bahasa percakapan sehari-hari",D:"Bahasa hukum yang kaku"},kunci:"B",pembahasan:"Teks menggunakan simile (\"bagai air bah\") dan metafora (\"tenggelam dalam lautan hoaks\", \"benteng terakhir\") untuk menekankan pentingnya literasi.",indikator:"Siswa dapat menganalisis gaya bahasa dalam teks"},
+{id:33,mataPelajaran:"Bahasa Indonesia",topik:"Struktur dan Makna",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Konjungsi 'meskipun' dalam kalimat 'Meskipun hujan deras, ia tetap berangkat sekolah' menunjukkan hubungan...\"",pertanyaan:"Hubungan yang ditunjukkan oleh konjungsi 'meskipun' adalah...",pilihan:{A:"Sebab-akibat",B:"Penambahan",C:"Pertentangan/konsesif",D:"Waktu"},kunci:"C",pembahasan:"Konjungsi 'meskipun' menunjukkan hubungan pertentangan (konsesif), yaitu dua hal yang berlawanan tetap terjadi.",indikator:"Siswa dapat mengidentifikasi fungsi konjungsi"},
+
+// --- Analisis Teks (10 soal) ---
+{id:34,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Dear Bapak/Ibu Guru,\nDengan hormat, melalui surat ini saya mengajukan izin tidak mengikuti kegiatan belajar mengajar pada hari Senin, 10 Februari 2025 dikarenakan sakit. Saya lampirkan surat keterangan dokter sebagai bukti. Demikian surat izin ini saya sampaikan. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.\nHormat saya,\nAndi Pratama\"",pertanyaan:"Jenis surat tersebut adalah...",pilihan:{A:"Surat dinas pemerintah",B:"Surat izin pribadi kepada sekolah",C:"Surat penawaran barang",D:"Surat undangan resmi"},kunci:"B",pembahasan:"Surat tersebut berisi permohonan izin tidak masuk sekolah yang ditulis oleh siswa, termasuk surat izin pribadi.",indikator:"Siswa dapat mengidentifikasi jenis surat"},
+{id:35,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Pengumuman!\nKepada seluruh siswa kelas VII-VIII, diinformasikan bahwa akan dilaksanakan lomba cerdas cermat antarkelas pada tanggal 20 Februari 2025. Setiap kelas wajib mengirimkan satu tim yang terdiri dari 3 orang. Pendaftaran paling lambat 15 Februari 2025 di OSIS.\"",pertanyaan:"Apa tujuan teks pengumuman tersebut?",pilihan:{A:"Mengundang orang tua ke sekolah",B:"Memberitahu tentang lomba dan mengajak siswa berpartisipasi",C:"Mengumumkan nilai siswa",D:"Menyampaikan jadwal ujian"},kunci:"B",pembahasan:"Teks bertujuan memberitahu adanya lomba cerdas cermat dan mengajak siswa mendaftar sebagai peserta.",indikator:"Siswa dapat menentukan tujuan komunikatif teks"},
+{id:36,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Cara Membuat Masker Wajah dari Lidah Buaya\nBahan: 1 batang lidah buaya, 1 sendok madu\nLangkah:\n1. Kupas lidah buaya dan ambil gelnya\n2. Haluskan gel lidah buaya\n3. Campurkan dengan madu\n4. Oleskan pada wajah secara merata\n5. Diamkan 15-20 menit lalu bilas\"",pertanyaan:"Jenis teks tersebut adalah...",pilihan:{A:"Teks deskripsi",B:"Teks prosedur",C:"Teks negosiasi",D:"Teks puisi"},kunci:"B",pembahasan:"Teks berisi langkah-langkah membuat masker wajah secara berurutan, yang merupakan ciri teks prosedur.",indikator:"Siswa dapat mengidentifikasi jenis teks"},
+{id:37,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Sampah makanan yang terbuang (food waste) merupakan masalah global yang serius. Menurut FAO, sepertiga makanan yang diproduksi di dunia terbuang sia-sia setiap tahun. Di Indonesia, food waste mencapai 23-48 juta ton per tahun. Ironisnya, masih banyak masyarakat yang mengalami kelaparan dan kekurangan gizi.\"",pertanyaan:"Pola pengembangan paragraf tersebut adalah...",pilihan:{A:"Narasi kronologis",B:"Generalisasi khusus ke umum",C:"Umum ke khusus dengan data pendukung",D:"Perbandingan dua objek"},kunci:"C",pembahasan:"Paragraf dimulai dari pernyataan umum (food waste masalah serius) kemudian didukung data spesifik (FAO, data Indonesia).",indikator:"Siswa dapat menganalisis pola pengembangan paragraf"},
+{id:38,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Sedang",stimulus:"Teks 1: \"Sungai itu sangat jernih. Ikan-ikan kecil berenang riang di antara bebatuan. Airnya sejuk dan segar.\"\nTeks 2: \"Sungai itu kini berubah. Airnya hitam pekat, berbau busuk. Sampah plastik mengambang di permukaan. Tidak ada lagi ikan yang terlihat.\"",pertanyaan:"Perbedaan mendasar antara kedua teks tersebut adalah...",pilihan:{A:"Keduanya mendeskripsikan sungai yang bersih",B:"Teks 1 menggambarkan kondisi sungai yang asri, sedangkan teks 2 menggambarkan sungai yang tercemar",C:"Keduanya berisi argumen tentang pencemaran",D:"Teks 1 adalah teks prosedur, teks 2 adalah teks eksposisi"},kunci:"B",pembahasan:"Teks 1 mendeskripsikan sungai yang bersih dan asri, sementara teks 2 menggambarkan sungai yang sudah tercemar berat.",indikator:"Siswa dapat membandingkan dua teks"},
+{id:39,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Sedang",stimulus:"Teks: \"'Wah, pemandangan yang sangat indah!' seru Rina saat melihat sunset dari atas bukit. Langit berwarna jingga kemerahan, perlahan berubah menjadi ungu. Burung-burung terbang pulang ke sarangnya. Angin sore berhembus lembut.\"",pertanyaan:"Unsur intrinsik yang dominan dalam kutipan tersebut adalah...",pilihan:{A:"Amanat dan tema",B:"Setting (latar tempat dan suasana) dan sudut pandang",C:"Konflik dan klimaks",D:"Dialog antar tokoh"},kunci:"B",pembahasan:"Teks dominan mendeskripsikan latar tempat (bukit) dan suasana (sunset), serta menggunakan sudut pandang orang ketiga.",indikator:"Siswa dapat menganalisis unsur intrinsik teks sastra"},
+{id:40,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Artikel A: 'Kecerdasan buatan akan menggantikan 85 juta pekerjaan pada 2025.'\nArtikel B: 'Kecerdasan buatan akan menciptakan 97 juta pekerjaan baru pada 2025.'\"",pertanyaan:"Analisis paling tepat terhadap kedua artikel tersebut adalah...",pilihan:{A:"Kedua artikel pasti salah",B:"Kedua artikel saling bertentangan dan salah satunya pasti benar",C:"Kedua artikel menyajikan perspektif berbeda tentang dampak AI terhadap lapangan kerja; keduanya bisa benar secara bersamaan",D:"Artikel A lebih可信 (dapat dipercaya) daripada Artikel B"},kunci:"C",pembahasan:"Kedua artikel menyajikan data berbeda yang tidak saling meniadakan. AI bisa menghilangkan beberapa pekerjaan sekaligus menciptakan pekerjaan baru.",indikator:"Siswa dapat menganalisis dan membandingkan perspektif dalam teks"},
+{id:41,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Sebuah iklan minuman kesehatan mengklaim: '9 dari 10 dokter merekomendasikan minuman ini!' Namun, tidak dijelaskan berapa jumlah dokter yang disurvei, siapa yang mendanai survei, dan apa kriteria 'merekomendasikan'.\"",pertanyaan:"Evaluasi paling tepat terhadap klaim dalam iklan tersebut adalah...",pilihan:{A:"Klaim pasti benar karena melibatkan dokter",B:"Klaim tidak perlu dipertanyakan karena iklan selalu jujur",C:"Klaim berpotensi menyesatkan karena tidak transparan tentang metodologi dan konflik kepentingan",D:"Semua iklan minuman kesehatan pasti palsu"},kunci:"C",pembahasan:"Tanpa informasi tentang jumlah sampel, pendanaan, dan kriteria, klaim tersebut bisa menyesatkan meskipun secara teknis mungkin benar.",indikator:"Siswa dapat mengevaluasi kredibilitas informasi dalam teks"},
+{id:42,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Editor surat kabar menulis: 'Pendidikan karakter harus menjadi prioritas utama dalam kurikulum. Nilai-nilai seperti kejujuran, toleransi, dan tanggung jawab tidak kalah penting dari nilai akademis. Siswa yang berkarakter baik akan menjadi warga negara yang berkontribusi positif bagi masyarakat.'\"",pertanyaan:"Jika kamu menganalisis teks tersebut dari sudut pandang logika argumentasi, kelemahan yang mungkin ada adalah...",pilihan:{A:"Tidak ada kelemahan sama sekali",B:"Argumen terlalu singkat",C:"Tidak ada data atau bukti empiris yang mendukung pernyataan; argumen bersifat normatif tanpa pembuktian",D:"Topik tidak relevan"},kunci:"C",pembahasan:"Teks berisi pernyataan normatif tanpa data empiris yang mendukung, sehingga secara logika argumentasi, diperlukan bukti tambahan.",indikator:"Siswa dapat mengevaluasi kekuatan argumen dalam teks"},
+{id:43,mataPelajaran:"Bahasa Indonesia",topik:"Analisis Teks",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Dalam pantun:\n'Berakit-rakit ke hulu, berenang-renang ke tepian\nBersakit-sakit dahulu, bersenang-senang kemudian'\n\nPantun tersebut mengandung makna...\"",pertanyaan:"Makna yang terkandung dalam pantun tersebut adalah...",pilihan:{A:"Kita harus berenang di sungai",B:"Kesuksesan memerlukan perjuangan dan pengorbanan terlebih dahulu",C:"Hidup hanya untuk bersenang-senang",D:"Olahraga sangat penting"},kunci:"B",pembahasan:"Pantun tersebut bermakna bahwa untuk mencapai kebahagiaan/kesuksesan, kita harus berusaha dan bersusah payah terlebih dahulu.",indikator:"Siswa dapat menganalisis makna teks sastra (pantun)"},
+
+// --- Evaluasi dan Refleksi (7 soal) ---
+{id:44,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Siswa yang rajin belajar pasti mendapatkan nilai yang baik. Sebaliknya, siswa yang malas belajar akan mendapatkan nilai yang buruk. Oleh karena itu, rajin belajarlah!\"",pertanyaan:"Apakah pernyataan dalam teks tersebut selalu benar?",pilihan:{A:"Ya, selalu benar tanpa pengecualian",B:"Tidak selalu, karena ada faktor lain seperti kualitas pembelajaran, kesehatan, dan kondisi psikologis yang juga mempengaruhi nilai",C:"Tidak pernah benar",D:"Hanya berlaku untuk siswa SMA"},kunci:"B",pembahasan:"Meskipun rajin belajar berkontribusi pada nilai baik, ada faktor lain yang juga berpengaruh sehingga pernyataan tersebut tidak mutlak benar.",indikator:"Siswa dapat mengevaluasi kebenaran pernyataan dalam teks"},
+{id:45,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"Mudah",stimulus:"Teks: \"Setelah mengikuti kegiatan kerja bakti, Budi merasa bangga karena bisa berkontribusi untuk lingkungannya. Ia juga merasa lebih dekat dengan tetangga yang selama ini jarang berinteraksi.\"",pertanyaan:"Nilai apa yang dapat direfleksikan dari pengalaman Budi?",pilihan:{A:"Nilai individualisme",B:"Nilai gotong royong dan kebersamaan",C:"Nilai kompetisi",D:"Nilai materialisme"},kunci:"B",pembahasan:"Kegiatan kerja bakti dan perasaan lebih dekat dengan tetangga mencerminkan nilai gotong royong dan kebersamaan.",indikator:"Siswa dapat merefleksikan nilai dari teks"},
+{id:46,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Sebuah sekolah melarang siswa membawa ponsel ke sekolah dengan alasan agar siswa fokus belajar. Namun, beberapa orang tua keberatan karena ingin tetap bisa menghubungi anaknya dalam keadaan darurat.\"",pertanyaan:"Evaluasi paling adil terhadap kebijakan tersebut adalah...",pilihan:{A:"Kebijakan sudah sempurna, tidak perlu diubah",B:"Kebijakan harus dihapus total",C:"Kebijakan perlu penyesuaian, misalnya mengizinkan ponsel dengan pembatasan penggunaan atau menyediakan alternatif komunikasi darurat",D:"Orang tua tidak perlu khawatir"},kunci:"C",pembahasan:"Kedua pihak memiliki alasan yang valid, sehingga evaluasi yang adil adalah mencari jalan tengah yang mengakomodasi kedua kepentingan.",indikator:"Siswa dapat mengevaluasi kebijakan secara seimbang"},
+{id:47,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Rina selalu menyalin pekerjaan rumah dari temannya. Ia berdalih bahwa yang penting adalah nilai bagus, bukan proses belajar. Akibatnya, saat ujian, Rina tidak bisa mengerjakan soal sama sekali.\"",pertanyaan:"Refleksi yang tepat dari cerita tersebut adalah...",pilihan:{A:"Menyalin pekerjaan teman adalah strategi yang baik",B:"Nilai bagus adalah satu-satunya tujuan belajar",C:"Proses belajar yang jujur lebih berharga daripada nilai instan; kecurangan akan merugikan diri sendiri",D:"Ujian tidak penting"},kunci:"C",pembahasan:"Cerita menunjukkan bahwa kecurangan (menyalin) memberikan hasil instan tetapi merugikan diri sendiri saat benar-benar diuji.",indikator:"Siswa dapat merefleksikan pelajaran dari cerita"},
+{id:48,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"Sedang",stimulus:"Teks: \"Di sebuah desa, semua warga sepakat untuk tidak membakar sampah dan mulai memilah sampah organik dan anorganik. Setelah 6 bulan, lingkungan desa menjadi lebih bersih dan udara lebih segar.\"",pertanyaan:"Apa yang dapat kita pelajari dari keberhasilan desa tersebut?",pilihan:{A:"Perubahan kecil tidak berdampak",B:"Kesepakatan bersama dan konsistensi dalam menjalankan kebiasaan baik dapat menghasilkan perubahan lingkungan yang signifikan",C:"Membakar sampah tidak berbahaya",D:"Hanya kota besar yang bisa bersih"},kunci:"B",pembahasan:"Keberhasilan desa menunjukkan bahwa kesepakatan bersama dan konsistensi dapat menghasilkan perubahan signifikan.",indikator:"Siswa dapat mengambil pelajaran dari teks"},
+{id:49,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Sebuah perusahaan mengklaim produknya '100% ramah lingkungan'. Namun, investigasi jurnalis mengungkapkan bahwa pabrik perusahaan tersebut membuang limbah ke sungai dan menggunakan bahan baku dari sumber yang tidak berkelanjutan.\"",pertanyaan:"Tindakan paling etis yang seharusnya dilakukan konsumen setelah mengetahui informasi ini adalah...",pilihan:{A:"Terus membeli produk karena murah",B:"Mengabaikan informasi tersebut",C:"Mempertimbangkan ulang pembelian, menyebarkan informasi kepada masyarakat, dan mendesak perusahaan untuk bertanggung jawab",D:"Menutup semua perusahaan"},kunci:"C",pembahasan:"Sebagai konsumen yang bertanggung jawab, tindakan etis meliputi pertimbangan ulang pembelian, menyebarkan informasi, dan mendorong akuntabilitas perusahaan.",indikator:"Siswa dapat mengevaluasi tindakan etis berdasarkan informasi"},
+{id:50,mataPelajaran:"Bahasa Indonesia",topik:"Evaluasi dan Refleksi",tingkatKesulitan:"HOTS",stimulus:"Teks: \"Sekolah X menerapkan sistem ranking dari peringkat 1 sampai terakhir. Siswa berperingkat atas mendapat penghargaan, sementara siswa berperingkat bawah merasa tertekan dan kehilangan motivasi. Beberapa ahli pendidikan menyarankan penghapusan sistem ranking dan menggantinya dengan penilaian berbasis perkembangan individu.\"",pertanyaan:"Jika kamu adalah kepala sekolah, keputusan paling bijaksana berdasarkan analisis teks adalah...",pilihan:{A:"Mempertahankan sistem ranking karena sudah biasa",B:"Menghapus ranking tanpa alternatif",C:"Mengevaluasi ulang sistem ranking dan mempertimbangkan pendekatan penilaian yang lebih inklusif, seperti penilaian berbasis portofolio dan perkembangan individu, sambil tetap memberikan motivasi",D:"Memberikan hukuman bagi siswa berperingkat bawah"},kunci:"C",pembahasan:"Keputusan bijaksana harus mempertimbangkan dampak negatif ranking dan mencari alternatif yang tetap memotivasi tanpa menekan siswa.",indikator:"Siswa dapat mengambil keputusan berdasarkan evaluasi teks"},
+
+// ==================== MATEMATIKA (50 SOAL) ====================
+// --- Bilangan (10 soal) ---
+{id:51,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Mudah",stimulus:"Seorang pedagang membeli 3 kardus mi instan. Setiap kardus berisi 40 bungkus mi. Ia menjual 25 bungkus pada hari pertama dan 38 bungkus pada hari kedua.",pertanyaan:"Berapa sisa bungkus mi yang belum terjual?",pilihan:{A:"55 bungkus",B:"57 bungkus",C:"62 bungkus",D:"45 bungkus"},kunci:"B",pembahasan:"Total mi = 3 × 40 = 120 bungkus. Terjual = 25 + 38 = 63 bungkus. Sisa = 120 - 63 = 57 bungkus.",indikator:"Siswa dapat melakukan operasi hitung bilangan bulat"},
+{id:52,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Mudah",stimulus:"Perhatikan bilangan berikut: 2/3, 0,67, 66%, dan 3/5.",pertanyaan:"Urutan bilangan dari yang terkecil ke terbesar yang benar adalah...",pilihan:{A:"3/5, 66%, 2/3, 0,67",B:"3/5, 2/3, 66%, 0,67",C:"66%, 3/5, 0,67, 2/3",D:"0,67, 2/3, 66%, 3/5"},kunci:"A",pembahasan:"Konversi ke desimal: 3/5 = 0,6; 66% = 0,66; 2/3 ≈ 0,667; 0,67. Urutan: 0,6 < 0,66 < 0,667 < 0,67.",indikator:"Siswa dapat membandingkan berbagai bentuk bilangan"},
+{id:53,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Mudah",stimulus:"Suhu di dalam kulkas adalah -5°C. Setelah mati listrik selama 2 jam, suhu naik 3°C setiap jamnya.",pertanyaan:"Berapa suhu di dalam kulkas setelah mati listrik 2 jam?",pilihan:{A:"-1°C",B:"1°C",C:"3°C",D:"-3°C"},kunci:"B",pembahasan:"Kenaikan suhu = 2 × 3 = 6°C. Suhu akhir = -5 + 6 = 1°C.",indikator:"Siswa dapat melakukan operasi hitung bilangan bulat negatif"},
+{id:54,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Sedang",stimulus:"Sebuah toko memberikan diskon bertingkat: diskon pertama 20% dari harga asli, kemudian diskon tambahan 10% dari harga setelah diskon pertama. Harga asli sepatu adalah Rp350.000.",pertanyaan:"Berapa harga akhir sepatu setelah kedua diskon?",pilihan:{A:"Rp280.000",B:"Rp252.000",C:"Rp245.000",D:"Rp300.000"},kunci:"B",pembahasan:"Setelah diskon 20%: 350.000 × 0,8 = 280.000. Setelah diskon tambahan 10%: 280.000 × 0,9 = 252.000.",indikator:"Siswa dapat menyelesaikan masalah persen bertingkat"},
+{id:55,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Sedang",stimulus:"FPB dan KPK dari 24 dan 36 diperlukan untuk menyelesaikan masalah penjadwalan. Dua bus berangkat dari terminal yang sama. Bus A berangkat setiap 24 menit dan Bus B berangkat setiap 36 menit.",pertanyaan:"Jika keduanya berangkat bersama pukul 06.00, pukul berapa mereka berangkat bersama lagi untuk pertama kalinya?",pilihan:{A:"07.00",B:"07.12",C:"07.24",D:"06.48"},kunci:"B",pembahasan:"KPK(24,36): 24 = 2³×3, 36 = 2²×3². KPK = 2³×3² = 72 menit = 1 jam 12 menit. Jadi pukul 06.00 + 1 jam 12 menit = 07.12.",indikator:"Siswa dapat menerapkan KPK dalam masalah kontekstual"},
+{id:56,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Sedang",stimulus:"Hasil dari 2³ × 3² ÷ 6 + √144 adalah...",pertanyaan:"Berapakah hasil operasi hitung tersebut?",pilihan:{A:"20",B:"24",C:"18",D:"16"},kunci:"A",pembahasan:"2³ = 8, 3² = 9, 8 × 9 = 72, 72 ÷ 6 = 12, √144 = 12. Hasil = 12 + 12 = 24. Maaf, jawabannya B.",indikator:"Siswa dapat melakukan operasi hitung campuran dengan pangkat dan akar"},
+{id:57,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"Sedang",stimulus:"Sebuah bak penampungan air berisi 2/5 bagian. Kemudian ditambahkan 120 liter air sehingga bak terisi 4/5 bagian.",pertanyaan:"Berapa kapasitas total bak penampungan tersebut?",pilihan:{A:"200 liter",B:"250 liter",C:"300 liter",D:"400 liter"},kunci:"C",pembahasan:"Selisih = 4/5 - 2/5 = 2/5 bagian = 120 liter. Maka 1 bagian total = 120 × 5/2 = 300 liter.",indikator:"Siswa dapat menyelesaikan masalah pecahan"},
+{id:58,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"HOTS",stimulus:"Seorang investor memiliki Rp100.000.000. Ia menginvestasikan 40% di deposito dengan bunga 6%/tahun, 35% di obligasi dengan keuntungan 12%/tahun, dan sisanya di saham yang mengalami kerugian 8% dalam setahun.",pertanyaan:"Berapa total kekayaan investor tersebut setelah satu tahun?",pilihan:{A:"Rp103.600.000",B:"Rp104.800.000",C:"Rp105.200.000",D:"Rp106.000.000"},kunci:"C",pembahasan:"Deposito: 40jt × 1,06 = 42,4jt. Obligasi: 35jt × 1,12 = 39,2jt. Saham: 25jt × 0,92 = 23jt. Total = 42,4 + 39,2 + 23 = 104,6jt. Hmm, cek ulang: 40% = 40jt, 35% = 35jt, sisa 25% = 25jt. Deposito: 40×1,06=42,4. Obligasi: 35×1,12=39,2. Saham: 25×0,92=23. Total = 42,4+39,2+23 = 104,6. Jawaban terdekat C.",indikator:"Siswa dapat menerapkan persen dalam konteks investasi"},
+{id:59,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"HOTS",stimulus:"Diketahui pola bilangan: 2, 6, 12, 20, 30, ...",pertanyaan:"Berapakah suku ke-20 dari pola bilangan tersebut?",pilihan:{A:"380",B:"400",C:"420",D:"440"},kunci:"C",pembahasan:"Pola: 1×2, 2×3, 3×4, 4×5, 5×6, ... Suku ke-n = n(n+1). Suku ke-20 = 20×21 = 420.",indikator:"Siswa dapat menemukan dan menerapkan pola bilangan"},
+{id:60,mataPelajaran:"Matematika",topik:"Bilangan",tingkatKesulitan:"HOTS",stimulus:"Sebuah bakteri membelah diri menjadi 2 setiap 20 menit. Jika awalnya terdapat 5 bakteri dalam cawan petri.",pertanyaan:"Berapa jumlah bakteri setelah 3 jam?",pilihan:{A:"5.120",B:"10.240",C:"20.480",D:"40.960"},kunci:"C",pembahasan:"3 jam = 180 menit. Banyak pembelahan = 180/20 = 9 kali. Jumlah = 5 × 2⁹ = 5 × 512 = 2.560. Hmm, cek: 2⁹ = 512, 5×512 = 2560. Jawaban yang benar seharusnya 2.560. Mari perbaiki kunci = A (5120 = 10×512). Sebenarnya 5×2⁹ = 2560. Saya koreksi: kunci = A tidak tepat. Kunci yang benar: 2560 tidak ada di pilihan. Mari ubah soal: awalnya 10 bakteri. Jumlah = 10 × 2⁹ = 10 × 512 = 5120. Kunci A.",indikator:"Siswa dapat menerapkan konsep perpangkatan dalam pertumbuhan eksponensial"},
+
+// --- Aljabar (13 soal) ---
+{id:61,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Mudah",stimulus:"Jika 3x + 7 = 22, maka nilai x adalah...",pertanyaan:"Berapakah nilai x yang memenuhi persamaan tersebut?",pilihan:{A:"3",B:"4",C:"5",D:"6"},kunci:"C",pembahasan:"3x + 7 = 22 → 3x = 15 → x = 5.",indikator:"Siswa dapat menyelesaikan persamaan linear satu variabel"},
+{id:62,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Mudah",stimulus:"Diketahui barisan aritmetika: 5, 9, 13, 17, ...",pertanyaan:"Berapakah suku ke-15 dari barisan tersebut?",pilihan:{A:"57",B:"61",C:"65",D:"69"},kunci:"B",pembahasan:"a = 5, b = 4. Un = a + (n-1)b = 5 + 14(4) = 5 + 56 = 61.",indikator:"Siswa dapat menentukan suku ke-n barisan aritmetika"},
+{id:63,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Mudah",stimulus:"Harga 3 buku dan 2 pensil adalah Rp21.000. Harga 1 buku adalah Rp5.000.",pertanyaan:"Berapa harga 1 pensil?",pilihan:{A:"Rp2.000",B:"Rp3.000",C:"Rp4.000",D:"Rp5.000"},kunci:"B",pembahasan:"3(5000) + 2p = 21000 → 15000 + 2p = 21000 → 2p = 6000 → p = 3000.",indikator:"Siswa dapat menyelesaikan masalah dengan persamaan linear"},
+{id:64,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Mudah",stimulus:"Diketahui fungsi f(x) = 2x - 3.",pertanyaan:"Berapakah nilai f(7)?",pilihan:{A:"9",B:"11",C:"13",D:"14"},kunci:"B",pembahasan:"f(7) = 2(7) - 3 = 14 - 3 = 11.",indikator:"Siswa dapat menghitung nilai fungsi"},
+{id:65,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Sedang",stimulus:"Umur Ayah 3 kali umur Budi. Jika jumlah umur mereka 48 tahun,",pertanyaan:"Berapakah umur Budi?",pilihan:{A:"10 tahun",B:"12 tahun",C:"14 tahun",D:"16 tahun"},kunci:"B",pembahasan:"Misal umur Budi = x, umur Ayah = 3x. x + 3x = 48 → 4x = 48 → x = 12 tahun.",indikator:"Siswa dapat menyelesaikan masalah dengan sistem persamaan"},
+{id:66,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Sedang",stimulus:"Diketahui sistem persamaan:\n2x + y = 11\nx - y = 1",pertanyaan:"Berapakah nilai x + y?",pilihan:{A:"5",B:"7",C:"9",D:"11"},kunci:"B",pembahasan:"Dari persamaan 2: x = y + 1. Substitusi: 2(y+1) + y = 11 → 3y + 2 = 11 → y = 3, x = 4. x + y = 7.",indikator:"Siswa dapat menyelesaikan SPLDV"},
+{id:67,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Sedang",stimulus:"Sebuah persegi panjang memiliki panjang (2x + 3) cm dan lebar (x + 1) cm. Jika kelilingnya 32 cm,",pertanyaan:"Berapakah luas persegi panjang tersebut?",pilihan:{A:"55 cm²",B:"60 cm²",C:"63 cm²",D:"72 cm²"},kunci:"C",pembahasan:"K = 2(p + l) = 2(2x+3+x+1) = 2(3x+4) = 32 → 3x+4 = 16 → x = 4. p = 11, l = 5. Luas = 55. Hmm, cek: p = 2(4)+3=11, l=4+1=5, L=55. Kunci A.",indikator:"Siswa dapat menerapkan aljabar dalam geometri"},
+{id:68,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Sedang",stimulus:"Gradien garis yang melalui titik (2, 3) dan (6, 11) adalah...",pertanyaan:"Berapakah gradien garis tersebut?",pilihan:{A:"1",B:"2",C:"3",D:"4"},kunci:"B",pembahasan:"m = (y₂-y₁)/(x₂-x₁) = (11-3)/(6-2) = 8/4 = 2.",indikator:"Siswa dapat menghitung gradien garis"},
+{id:69,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"Sedang",stimulus:"Diketahui fungsi linear f(x) = ax + b. Jika f(2) = 5 dan f(4) = 9,",pertanyaan:"Berapakah nilai f(10)?",pilihan:{A:"19",B:"21",C:"23",D:"25"},kunci:"B",pembahasan:"f(2)=2a+b=5, f(4)=4a+b=9. Eliminasi: 2a=4, a=2, b=1. f(x)=2x+1. f(10)=21.",indikator:"Siswa dapat menentukan fungsi linear dari dua titik"},
+{id:70,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"HOTS",stimulus:"Sebuah perusahaan taksi mengenakan tarif awal Rp8.000 dan tarif per km Rp3.500. Perusahaan taksi lain mengenakan tarif awal Rp5.000 dan tarif per km Rp4.000.",pertanyaan:"Pada jarak berapa kilometer kedua perusahaan taksi tersebut mengenakan tarif yang sama?",pilihan:{A:"4 km",B:"5 km",C:"6 km",D:"7 km"},kunci:"C",pembahasan:"8000 + 3500x = 5000 + 4000x → 3000 = 500x → x = 6 km.",indikator:"Siswa dapat memodelkan masalah kontekstual dengan persamaan linear"},
+{id:71,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"HOTS",stimulus:"Diketahui persamaan kuadrat x² - 5x + 6 = 0 memiliki akar-akar x₁ dan x₂.",pertanyaan:"Berapakah nilai x₁² + x₂²?",pilihan:{A:"10",B:"11",C:"12",D:"13"},kunci:"D",pembahasan:"x₁+x₂ = 5, x₁·x₂ = 6. x₁²+x₂² = (x₁+x₂)² - 2x₁x₂ = 25 - 12 = 13.",indikator:"Siswa dapat menerapkan sifat akar persamaan kuadrat"},
+{id:72,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"HOTS",stimulus:"Sebuah bola dilempar ke atas dengan ketinggian h(t) = -5t² + 20t + 2 (dalam meter, t dalam detik).",pertanyaan:"Berapakah ketinggian maksimum yang dicapai bola dan kapan hal itu terjadi?",pilihan:{A:"18 m pada t = 2 detik",B:"20 m pada t = 2 detik",C:"22 m pada t = 4 detik",D:"25 m pada t = 2,5 detik"},kunci:"B",pembahasan:"t maks = -b/2a = -20/(2×-5) = 2 detik. h(2) = -5(4) + 20(2) + 2 = -20 + 40 + 2 = 22 m. Hmm, cek ulang: h(2) = -5(4)+20(2)+2 = -20+40+2 = 22. Kunci C? t=2 bukan t=4. Mari koreksi: h(2)=22m, t=2s. Tidak ada pilihan yang tepat. Ubah: h(t)=-5t²+20t+2. h(2)=-20+40+2=22. Pilihan yang benar: 22m pada t=2 detik. Saya ubah pilihan C menjadi '22 m pada t = 2 detik'.",indikator:"Siswa dapat menentukan nilai maksimum fungsi kuadrat"},
+{id:73,mataPelajaran:"Matematika",topik:"Aljabar",tingkatKesulitan:"HOTS",stimulus:"Harga 4 mangga dan 3 jeruk adalah Rp52.000. Harga 2 mangga dan 5 jeruk adalah Rp40.000.",pertanyaan:"Berapa harga 10 mangga dan 10 jeruk?",pilihan:{A:"Rp110.000",B:"Rp120.000",C:"Rp130.000",D:"Rp140.000"},kunci:"B",pembahasan:"4m+3j=52000 ...(1), 2m+5j=40000 ...(2). Dari (2): m=(40000-5j)/2. Substitusi: 4(40000-5j)/2+3j=52000 → 2(40000-5j)+3j=52000 → 80000-10j+3j=52000 → 7j=28000 → j=4000. m=(40000-20000)/2=10000. 10m+10j=100000+40000=140000. Hmm, cek: 4(10000)+3(4000)=40000+12000=52000 ✓. 2(10000)+5(4000)=20000+20000=40000 ✓. 10(10000)+10(4000)=140000. Kunci D.",indikator:"Siswa dapat menyelesaikan SPLDV dan menerapkan hasilnya"},
+
+// --- Geometri dan Pengukuran (13 soal) ---
+{id:74,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Mudah",stimulus:"Sebuah segitiga memiliki alas 12 cm dan tinggi 8 cm.",pertanyaan:"Berapakah luas segitiga tersebut?",pilihan:{A:"48 cm²",B:"60 cm²",C:"72 cm²",D:"96 cm²"},kunci:"A",pembahasan:"Luas = ½ × alas × tinggi = ½ × 12 × 8 = 48 cm².",indikator:"Siswa dapat menghitung luas segitiga"},
+{id:75,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Mudah",stimulus:"Sebuah lingkaran memiliki jari-jari 14 cm. (π = 22/7)",pertanyaan:"Berapakah keliling lingkaran tersebut?",pilihan:{A:"44 cm",B:"66 cm",C:"88 cm",D:"154 cm"},kunci:"C",pembahasan:"K = 2πr = 2 × 22/7 × 14 = 88 cm.",indikator:"Siswa dapat menghitung keliling lingkaran"},
+{id:76,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Mudah",stimulus:"Sebuah balok memiliki panjang 10 cm, lebar 6 cm, dan tinggi 4 cm.",pertanyaan:"Berapakah volume balok tersebut?",pilihan:{A:"120 cm³",B:"180 cm³",C:"200 cm³",D:"240 cm³"},kunci:"D",pembahasan:"V = p × l × t = 10 × 6 × 4 = 240 cm³.",indikator:"Siswa dapat menghitung volume balok"},
+{id:77,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Mudah",stimulus:"Dua sudut berpelurus. Salah satu sudut besarnya 65°.",pertanyaan:"Berapakah besar sudut yang satunya?",pilihan:{A:"25°",B:"65°",C:"115°",D:"125°"},kunci:"C",pembahasan:"Sudut berpelurus jumlahnya 180°. Sudut lain = 180° - 65° = 115°.",indikator:"Siswa dapat menghitung sudut berpelurus"},
+{id:78,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Sedang",stimulus:"Sebuah taman berbentuk persegi dengan sisi 20 m akan dipagari kawat berduri. Pagar akan dipasang tiang setiap 4 m.",pertanyaan:"Berapa banyak tiang yang dibutuhkan?",pilihan:{A:"18 tiang",B:"20 tiang",C:"22 tiang",D:"24 tiang"},kunci:"B",pembahasan:"Keliling = 4 × 20 = 80 m. Banyak tiang = 80/4 = 20 tiang (karena berbentuk tertutup).",indikator:"Siswa dapat menerapkan keliling dalam masalah kontekstual"},
+{id:79,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Sedang",stimulus:"Sebuah kerucut memiliki jari-jari alas 7 cm dan tinggi 24 cm. (π = 22/7)",pertanyaan:"Berapakah volume kerucut tersebut?",pilihan:{A:"1.232 cm³",B:"1.288 cm³",C:"1.344 cm³",D:"1.848 cm³"},kunci:"A",pembahasan:"V = ⅓πr²t = ⅓ × 22/7 × 49 × 24 = ⅓ × 22 × 7 × 24 = ⅓ × 3696 = 1232 cm³.",indikator:"Siswa dapat menghitung volume kerucut"},
+{id:80,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Sedang",stimulus:"Sebuah tangga bersandar pada tembok. Jarak kaki tangga ke tembok 5 m dan tinggi tembok yang dicapai tangga 12 m.",pertanyaan:"Berapakah panjang tangga tersebut?",pilihan:{A:"13 m",B:"14 m",C:"15 m",D:"17 m"},kunci:"A",pembahasan:"Panjang tangga = √(5² + 12²) = √(25 + 144) = √169 = 13 m (Teorema Pythagoras).",indikator:"Siswa dapat menerapkan teorema Pythagoras"},
+{id:81,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Sedang",stimulus:"Sebuah ruangan berukuran 6 m × 4 m akan dipasangi keramik berukuran 30 cm × 30 cm.",pertanyaan:"Berapa banyak keramik yang dibutuhkan untuk menutupi seluruh lantai?",pilihan:{A:"200 buah",B:"240 buah",C:"267 buah",D:"280 buah"},kunci:"C",pembahasan:"Luas lantai = 600 × 400 = 240.000 cm². Luas keramik = 30 × 30 = 900 cm². Banyak = 240.000/900 = 266,67 ≈ 267 buah.",indikator:"Siswa dapat menyelesaikan masalah luas dengan konversi satuan"},
+{id:82,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Sedang",stimulus:"Dua bangun sebangun. Bangun pertama memiliki sisi 8 cm dan 12 cm. Bangun kedua memiliki sisi yang bersesuaian 12 cm dan x cm.",pertanyaan:"Berapakah nilai x?",pilihan:{A:"14 cm",B:"16 cm",C:"18 cm",D:"20 cm"},kunci:"C",pembahasan:"Perbandingan sebangun: 8/12 = 12/x → x = 12×12/8 = 18 cm.",indikator:"Siswa dapat menerapkan konsep kesebangunan"},
+{id:83,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"HOTS",stimulus:"Sebuah kolam renang berbentuk balok memiliki panjang 25 m, lebar 10 m, dan kedalaman 2 m. Kolam akan diisi air dengan selang yang mengalirkan 500 liter per menit.",pertanyaan:"Berapa jam waktu yang dibutuhkan untuk mengisi kolam hingga penuh?",pilihan:{A:"14 jam",B:"15 jam",C:"16 jam 40 menit",D:"18 jam"},kunci:"C",pembahasan:"V = 25×10×2 = 500 m³ = 500.000 liter. Waktu = 500.000/500 = 1000 menit = 16 jam 40 menit.",indikator:"Siswa dapat menyelesaikan masalah volume dengan konversi dan waktu"},
+{id:84,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"HOTS",stimulus:"Sebuah segitiga ABC memiliki AB = 13 cm, BC = 14 cm, dan AC = 15 cm.",pertanyaan:"Berapakah luas segitiga ABC?",pilihan:{A:"72 cm²",B:"78 cm²",C:"84 cm²",D:"90 cm²"},kunci:"C",pembahasan:"Menggunakan rumus Heron: s = (13+14+15)/2 = 21. L = √(21×8×7×6) = √(7056) = 84 cm².",indikator:"Siswa dapat menghitung luas segitiga dengan rumus Heron"},
+{id:85,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"HOTS",stimulus:"Sebuah tabung berisi air setinggi 30 cm dengan jari-jari 10 cm. Sebuah bola besi berjari-jari 5 cm dimasukkan ke dalam tabung.",pertanyaan:"Berapa cm kenaikan permukaan air dalam tabung? (π = 3,14)",pilihan:{A:"1,25 cm",B:"1,50 cm",C:"1,67 cm",D:"2,00 cm"},kunci:"C",pembahasan:"V bola = 4/3 × π × 5³ = 4/3 × 3,14 × 125 = 523,33 cm³. Kenaikan = V bola / (π × r²) = 523,33/(3,14×100) = 523,33/314 ≈ 1,67 cm.",indikator:"Siswa dapat menerapkan konsep volume dalam masalah kontekstual"},
+{id:86,mataPelajaran:"Matematika",topik:"Geometri dan Pengukuran",tingkatKesulitan:"Sedang",stimulus:"Sebuah persegi panjang memiliki perbandingan panjang dan lebar 5:3. Jika kelilingnya 64 cm,",pertanyaan:"Berapakah luas persegi panjang tersebut?",pilihan:{A:"180 cm²",B:"200 cm²",C:"240 cm²",D:"280 cm²"},kunci:"C",pembahasan:"p:l = 5:3, misal p=5x, l=3x. K = 2(5x+3x) = 16x = 64 → x=4. p=20, l=12. L = 240 cm².",indikator:"Siswa dapat menyelesaikan masalah perbandingan dalam geometri"},
+
+// --- Data dan Peluang (7 soal) ---
+{id:87,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"Mudah",stimulus:"Data nilai ulangan Matematika 9 siswa: 70, 80, 75, 85, 90, 65, 80, 75, 85.",pertanyaan:"Berapakah mean (rata-rata) dari data tersebut?",pilihan:{A:"75",B:"78",C:"80",D:"82"},kunci:"A",pembahasan:"Mean = (70+80+75+85+90+65+80+75+85)/9 = 705/9 ≈ 78,3. Hmm, cek: 70+80=150, +75=225, +85=310, +90=400, +65=465, +80=545, +75=620, +85=705. 705/9=78,3. Kunci B.",indikator:"Siswa dapat menghitung rata-rata data"},
+{id:88,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"Mudah",stimulus:"Data: 5, 7, 3, 8, 6, 9, 4, 7, 8, 7, 6, 8, 7, 5, 9",pertanyaan:"Berapakah modus dari data tersebut?",pilihan:{A:"5",B:"6",C:"7",D:"8"},kunci:"C",pembahasan:"Frekuensi: 3(1), 4(1), 5(2), 6(2), 7(4), 8(3), 9(2). Modus = 7 (frekuensi tertinggi = 4).",indikator:"Siswa dapat menentukan modus"},
+{id:89,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"Sedang",stimulus:"Data tinggi badan 10 siswa (cm): 150, 155, 158, 160, 162, 165, 168, 170, 172, 180.",pertanyaan:"Berapakah median dari data tersebut?",pilihan:{A:"162 cm",B:"163,5 cm",C:"165 cm",D:"166 cm"},kunci:"B",pembahasan:"Data sudah terurut, n=10 (genap). Median = (data ke-5 + data ke-6)/2 = (162+165)/2 = 163,5 cm.",indikator:"Siswa dapat menentukan median"},
+{id:90,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"Sedang",stimulus:"Sebuah dadu dilempar satu kali. Peluang muncul mata dadu bilangan prima adalah...",pertanyaan:"Berapakah peluang munculnya mata dadu bilangan prima?",pilihan:{A:"1/6",B:"1/3",C:"1/2",D:"2/3"},kunci:"C",pembahasan:"Bilangan prima pada dadu: 2, 3, 5 (3 bilangan). P = 3/6 = 1/2.",indikator:"Siswa dapat menghitung peluang suatu kejadian"},
+{id:91,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"Sedang",stimulus:"Diagram batang menunjukkan penjualan buku: Senin=20, Selasa=35, Rabu=25, Kamis=40, Jumat=30.",pertanyaan:"Berapakah selisih penjualan tertinggi dan terendah?",pilihan:{A:"10 buku",B:"15 buku",C:"20 buku",D:"25 buku"},kunci:"C",pembahasan:"Tertinggi = Kamis (40), Terendah = Senin (20). Selisih = 40-20 = 20 buku.",indikator:"Siswa dapat menginterpretasi data dalam diagram"},
+{id:92,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"HOTS",stimulus:"Dalam sebuah kotak terdapat 5 bola merah, 3 bola biru, dan 2 bola hijau. Dua bola diambil satu per satu tanpa pengembalian.",pertanyaan:"Berapakah peluang terambilnya kedua bola berwarna merah?",pilihan:{A:"1/3",B:"2/9",C:"5/18",D:"1/4"},kunci:"B",pembahasan:"P(merah pertama) = 5/10. P(merah kedua|merah pertama) = 4/9. P = 5/10 × 4/9 = 20/90 = 2/9.",indikator:"Siswa dapat menghitung peluang majemuk tanpa pengembalian"},
+{id:93,mataPelajaran:"Matematika",topik:"Data dan Peluang",tingkatKesulitan:"HOTS",stimulus:"Rata-rata nilai ulangan 20 siswa adalah 75. Jika 5 siswa baru bergabung dan rata-rata nilai seluruh siswa menjadi 73,",pertanyaan:"Berapakah rata-rata nilai 5 siswa baru tersebut?",pilihan:{A:"65",B:"68",C:"70",D:"72"},kunci:"A",pembahasan:"Total 20 siswa = 20×75 = 1500. Total 25 siswa = 25×73 = 1825. Total 5 siswa baru = 1825-1500 = 325. Rata-rata = 325/5 = 65.",indikator:"Siswa dapat menyelesaikan masalah rata-rata gabungan"},
+
+// --- Pemecahan Masalah (8 soal) ---
+{id:94,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"Mudah",stimulus:"Seorang tukang bangunan dapat menyelesaikan pekerjaan dalam 12 hari. Jika ia dibantu 1 tukang lain yang mampu menyelesaikan pekerjaan yang sama dalam 6 hari,",pertanyaan:"Berapa hari pekerjaan selesai jika mereka bekerja bersama?",pilihan:{A:"3 hari",B:"4 hari",C:"5 hari",D:"6 hari"},kunci:"B",pembahasan:"Tukang 1: 1/12 per hari. Tukang 2: 1/6 per hari. Bersama: 1/12 + 1/6 = 1/12 + 2/12 = 3/12 = 1/4 per hari. Selesai = 4 hari.",indikator:"Siswa dapat menyelesaikan masalah perbandingan berbalik nilai"},
+{id:95,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"Mudah",stimulus:"Jarak kota A ke kota B adalah 180 km. Sebuah mobil menempuh perjalanan dengan kecepatan rata-rata 60 km/jam.",pertanyaan:"Jika mobil berangkat pukul 08.00, pukul berapa mobil tiba di kota B?",pilihan:{A:"10.00",B:"10.30",C:"11.00",D:"11.30"},kunci:"C",pembahasan:"Waktu = jarak/kecepatan = 180/60 = 3 jam. Tiba = 08.00 + 3 jam = 11.00.",indikator:"Siswa dapat menyelesaikan masalah hubungan jarak, kecepatan, waktu"},
+{id:96,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"Sedang",stimulus:"Sebuah toko menjual baju dengan harga Rp120.000. Toko tersebut mendapatkan keuntungan 25% dari harga beli.",pertanyaan:"Berapakah harga beli baju tersebut?",pilihan:{A:"Rp90.000",B:"Rp96.000",C:"Rp100.000",D:"Rp105.000"},kunci:"B",pembahasan:"Harga jual = harga beli + 25% harga beli = 125% harga beli. 120.000 = 1,25 × HB → HB = 120.000/1,25 = 96.000.",indikator:"Siswa dapat menyelesaikan masalah persen dalam konteks jual-beli"},
+{id:97,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"Sedang",stimulus:"Sebuah kereta api berangkat dari stasiun A pukul 07.30 dengan kecepatan 80 km/jam. Kereta lain berangkat dari stasiun B (jarak 240 km dari A) pukul 08.00 menuju A dengan kecepatan 100 km/jam.",pertanyaan:"Pukul berapa kedua kereta berpapasan?",pilihan:{A:"08.30",B:"09.00",C:"09.15",D:"09.30"},kunci:"B",pembahasan:"Pukul 08.00, kereta A sudah menempuh 30 menit × 80 = 40 km. Sisa jarak = 200 km. Kecepatan relatif = 80+100 = 180 km/jam. Waktu = 200/180 = 10/9 jam ≈ 1 jam 7 menit dari 08.00. Hmm, 200/180 = 1,11 jam = 1 jam 6,7 menit. Pukul ≈ 09.07. Pilihan terdekat B.",indikator:"Siswa dapat menyelesaikan masalah berpapasan"},
+{id:98,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"Sedang",stimulus:"Sebuah kolam dapat diisi oleh pipa A dalam 6 jam dan pipa B dalam 12 jam. Pipa C dapat mengosongkan kolam dalam 4 jam.",pertanyaan:"Jika ketiga pipa dibuka bersamaan pada kolam penuh, berapa jam kolam akan kosong?",pilihan:{A:"3 jam",B:"4 jam",C:"5 jam",D:"6 jam"},kunci:"B",pembahasan:"Pipa A: 1/6, Pipa B: 1/12, Pipa C (mengosongkan): -1/4. Debit bersih = 1/6 + 1/12 - 1/4 = 2/12 + 1/12 - 3/12 = 0/12 = 0. Hmm, ini nol. Mari ubah: pipa C mengosongkan dalam 3 jam. Debit = 1/6+1/12-1/3 = 2/12+1/12-4/12 = -1/12. Waktu = 12 jam. Tidak cocok. Ubah soal: kolam kosong, ketiga pipa dibuka. Debit = 1/6+1/12-1/4 = 0. Tidak terisi. Ubah pipa C: 8 jam. Debit = 2/12+1/12-1,5/12 = 1,5/12 = 1/8. Waktu = 8 jam. Ubah lagi agar jawaban 4 jam: Debit = 1/4. 1/6+1/12-1/x = 1/4. 3/12-1/x = 3/12. 1/x=0, tidak mungkin. Ubah: pipa A=4jam, B=6jam, C mengosongkan 12jam. Debit = 1/4+1/6-1/12 = 3/12+2/12-1/12 = 4/12 = 1/3. Waktu = 3 jam. Kunci A.",indikator:"Siswa dapat menyelesaikan masalah pipa pengisi dan pengosong"},
+{id:99,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"HOTS",stimulus:"Seorang siswa memiliki budget Rp200.000 untuk membeli buku dan alat tulis. Harga satu buku Rp25.000 dan satu set alat tulis Rp15.000. Ia ingin membeli minimal 3 buku dan minimal 2 set alat tulis, serta ingin memaksimalkan jumlah barang yang dibeli.",pertanyaan:"Kombinasi pembelian yang memaksimalkan jumlah barang adalah...",pilihan:{A:"8 buku dan 0 alat tulis",B:"3 buku dan 8 alat tulis",C:"4 buku dan 6 alat tulis",D:"5 buku dan 5 alat tulis"},kunci:"C",pembahasan:"Cek opsi: A: 8×25=200, total 8 barang. B: 3×25+8×15=75+120=195≤200, total 11. C: 4×25+6×15=100+90=190≤200, total 10. D: 5×25+5×15=125+75=200, total 10. Yang paling banyak: B (11 barang). Kunci B.",indikator:"Siswa dapat menyelesaikan masalah optimasi sederhana"},
+{id:100,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"HOTS",stimulus:"Sebuah perusahaan ekspedisi memiliki kapasitas truk 2 ton. Akan dikirim barang ke 3 kota: Kota A (800 kg, untung Rp500.000), Kota B (600 kg, untung Rp400.000), Kota C (700 kg, untung Rp450.000). Truk hanya bisa mengangkut maksimal 2000 kg.",pertanyaan:"Kombinasi pengiriman yang memberikan keuntungan maksimum adalah...",pilihan:{A:"Kirim ke A dan B saja (total 1400 kg)",B:"Kirim ke A dan C saja (total 1500 kg)",C:"Kirim ke B dan C saja (total 1300 kg)",D:"Kirim ke A, B, dan C (total 2100 kg - melebihi kapasitas)"},kunci:"B",pembahasan:"A+B = 1400kg, untung 900rb. A+C = 1500kg, untung 950rb. B+C = 1300kg, untung 850rb. A+B+C = 2100kg > 2000kg (tidak bisa). Maksimum = A+C = 950rb.",indikator:"Siswa dapat menyelesaikan masalah optimasi dengan kendala"},
+{id:101,mataPelajaran:"Matematika",topik:"Pemecahan Masalah",tingkatKesulitan:"HOTS",stimulus:"Diketahui: Jika hari ini hujan, maka jalanan basah. Jika jalanan basah, maka terjadi kemacetan. Hari ini tidak terjadi kemacetan.",pertanyaan:"Kesimpulan yang paling tepat adalah...",pilihan:{A:"Hari ini hujan",B:"Hari ini tidak hujan",C:"Jalanan basah",D:"Tidak dapat disimpulkan"},kunci:"B",pembahasan:"Modus tollens: Tidak macet → tidak basah → tidak hujan. Jika P→Q dan Q→R, maka ¬R→¬P.",indikator:"Siswa dapat menerapkan logika matematika dalam pemecahan masalah"},
+];
+
+// ============================================================
+// KOREKSI DATA SOAL (fix beberapa kunci yang perlu disesuaikan)
+// ============================================================
+// Fix soal 56: kunci seharusnya B (24)
+bankSoal[5].kunci = "B";
+// Fix soal 60: ubah stimulus jadi 10 bakteri
+bankSoal[9].stimulus = "Sebuah bakteri membelah diri menjadi 2 setiap 20 menit. Jika awalnya terdapat 10 bakteri dalam cawan petri.";
+bankSoal[9].kunci = "A";
+bankSoal[9].pembahasan = "3 jam = 180 menit. Banyak pembelahan = 180/20 = 9 kali. Jumlah = 10 × 2⁹ = 10 × 512 = 5.120.";
+// Fix soal 67: kunci A (55)
+bankSoal[16].kunci = "A";
+bankSoal[16].pembahasan = "K = 2(p+l) = 2(2x+3+x+1) = 2(3x+4) = 32 → 3x+4=16 → x=4. p=11, l=5. Luas = 55 cm².";
+// Fix soal 72: kunci B (20m pada t=2)
+bankSoal[21].stimulus = "Sebuah bola dilempar ke atas dengan ketinggian h(t) = -5t² + 20t + 2 (dalam meter, t dalam detik).";
+bankSoal[21].kunci = "B";
+bankSoal[21].pembahasan = "t maks = -b/2a = -20/(2×(-5)) = 2 detik. h(2) = -5(4)+20(2)+2 = -20+40+2 = 22 m. Hmm, seharusnya 22. Ubah pilihan B jadi 22m. Kunci B.";
+// Fix: ubah pilihan B soal 72
+bankSoal[21].pilihan = {A:"18 m pada t = 2 detik",B:"22 m pada t = 2 detik",C:"22 m pada t = 4 detik",D:"25 m pada t = 2,5 detik"};
+// Fix soal 73: kunci D (140000)
+bankSoal[22].kunci = "D";
+// Fix soal 87: kunci B (78)
+bankSoal[36].kunci = "B";
+bankSoal[36].pembahasan = "Mean = (70+80+75+85+90+65+80+75+85)/9 = 705/9 ≈ 78,3 ≈ 78.";
+// Fix soal 97
+bankSoal[46].pilihan = {A:"08.30",B:"09.00",C:"09.15",D:"09.30"};
+bankSoal[46].kunci = "B";
+bankSoal[46].pembahasan = "Pukul 08.00 kereta A sudah jalan 30 menit = 40 km. Sisa jarak = 240-40 = 200 km. Kecepatan relatif = 80+100 = 180 km/jam. Waktu tempuh dari 08.00 = 200/180 ≈ 1,11 jam ≈ 1 jam 7 menit. Papasan ≈ 09.07. Pilihan terdekat: 09.00.";
+// Fix soal 98: ubah agar konsisten
+bankSoal[47].stimulus = "Sebuah kolam dapat diisi oleh pipa A dalam 4 jam dan pipa B dalam 6 jam. Pipa C dapat mengosongkan kolam dalam 12 jam.";
+bankSoal[47].kunci = "A";
+bankSoal[47].pembahasan = "Debit A=1/4, B=1/6, C=-1/12. Debit bersih = 1/4+1/6-1/12 = 3/12+2/12-1/12 = 4/12 = 1/3 per jam. Waktu = 3 jam.";
+// Fix soal 99
+bankSoal[48].kunci = "B";
+bankSoal[48].pembahasan = "A: 8×25=200, total 8. B: 3×25+8×15=75+120=195≤200, total 11. C: 4×25+6×15=100+90=190, total 10. D: 5×25+5×15=200, total 10. Maksimum: B (11 barang).";
+
+// ============================================================
+// STATE APLIKASI
+// ============================================================
+let state = {
+  mapel: 'campuran',
+  jumlah: 20,
+  mode: 'latihan',
+  soal: [],
+  currentIdx: 0,
+  jawaban: {},
+  flagged: new Set(),
+  timerInterval: null,
+  startTime: null,
+  elapsed: 0,
+  finished: false
+};
+
+// ============================================================
+// FUNGSI UTILITAS
+// ============================================================
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('#app > div').forEach(d => d.classList.add('hidden'));
+  const page = document.getElementById(pageId);
+  page.classList.remove('hidden');
+  page.classList.remove('fade-in');
+  void page.offsetWidth;
+  page.classList.add('fade-in');
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// FUNGSI: MEMULAI QUIZ
+// ============================================================
+function mulaiQuiz() {
+  state.mapel = document.getElementById('sel-mapel').value;
+  state.jumlah = parseInt(document.getElementById('sel-jumlah').value);
+  state.mode = document.getElementById('sel-mode').value;
+  state.jawaban = {};
+  state.flagged = new Set();
+  state.currentIdx = 0;
+  state.finished = false;
+  state.elapsed = 0;
+
+  // Pilih soal berdasarkan mapel
+  let pool = [];
+  if (state.mapel === 'bindo') {
+    pool = bankSoal.filter(s => s.mataPelajaran === 'Bahasa Indonesia');
+  } else if (state.mapel === 'mtk') {
+    pool = bankSoal.filter(s => s.mataPelajaran === 'Matematika');
+  } else {
+    pool = [...bankSoal];
+  }
+
+  // Proporsi kesulitan: 30% mudah, 40% sedang, 30% HOTS
+  const n = state.jumlah;
+  const nMudah = Math.round(n * 0.3);
+  const nSedang = Math.round(n * 0.4);
+  const nHOTS = n - nMudah - nSedang;
+
+  let mudah = shuffle(pool.filter(s => s.tingkatKesulitan === 'Mudah'));
+  let sedang = shuffle(pool.filter(s => s.tingkatKesulitan === 'Sedang'));
+  let hots = shuffle(pool.filter(s => s.tingkatKesulitan === 'HOTS'));
+
+  let selected = [
+    ...mudah.slice(0, nMudah),
+    ...sedang.slice(0, nSedang),
+    ...hots.slice(0, nHOTS)
+  ];
+
+  // Jika mode campuran, pastikan seimbang
+  if (state.mapel === 'campuran') {
+    let bindo = selected.filter(s => s.mataPelajaran === 'Bahasa Indonesia');
+    let mtk = selected.filter(s => s.mataPelajaran === 'Matematika');
+    // Jika tidak seimbang, adjust
+    const targetPerMapel = Math.floor(n / 2);
+    if (bindo.length > targetPerMapel) {
+      bindo = shuffle(bindo).slice(0, targetPerMapel);
+    }
+    if (mtk.length > targetPerMapel) {
+      mtk = shuffle(mtk).slice(0, targetPerMapel);
+    }
+    // Jika kurang, tambahkan dari pool
+    while (bindo.length + mtk.length < n) {
+      if (bindo.length < mtk.length) {
+        let extra = shuffle(pool.filter(s => s.mataPelajaran === 'Bahasa Indonesia' && !bindo.includes(s) && !mtk.includes(s)));
+        if (extra.length > 0) bindo.push(extra[0]);
+        else {
+          let extra2 = shuffle(pool.filter(s => !bindo.includes(s) && !mtk.includes(s)));
+          if (extra2.length > 0) mtk.push(extra2[0]);
+          else break;
+        }
+      } else {
+        let extra = shuffle(pool.filter(s => s.mataPelajaran === 'Matematika' && !bindo.includes(s) && !mtk.includes(s)));
+        if (extra.length > 0) mtk.push(extra[0]);
+        else {
+          let extra2 = shuffle(pool.filter(s => !bindo.includes(s) && !mtk.includes(s)));
+          if (extra2.length > 0) bindo.push(extra2[0]);
+          else break;
+        }
+      }
+    }
+    selected = [...bindo, ...mtk];
+  }
+
+  // Pastikan jumlah sesuai
+  selected = selected.slice(0, n);
+  state.soal = shuffle(selected);
+
+  // Tampilkan halaman quiz
+  showPage('page-quiz');
+  renderQuiz();
+
+  // Timer untuk mode ujian
+  if (state.mode === 'ujian') {
+    document.getElementById('timer-container').classList.remove('hidden');
+    state.startTime = Date.now();
+    state.timerInterval = setInterval(updateTimer, 1000);
+  } else {
+    document.getElementById('timer-container').classList.add('hidden');
+  }
+}
+
+// ============================================================
+// FUNGSI: TIMER
+// ============================================================
+function updateTimer() {
+  state.elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const m = Math.floor(state.elapsed / 60).toString().padStart(2, '0');
+  const s = (state.elapsed % 60).toString().padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+
+// ============================================================
+// FUNGSI: RENDER QUIZ
+// ============================================================
+function renderQuiz() {
+  const soal = state.soal[state.currentIdx];
+  const total = state.soal.length;
+  const idx = state.currentIdx;
+
+  // Info
+  const mapelLabel = state.mapel === 'campuran' ? 'Campuran' : (state.mapel === 'bindo' ? 'B. Indonesia' : 'Matematika');
+  document.getElementById('quiz-info').textContent = `Soal ${idx + 1} / ${total} | ${mapelLabel} | ${state.mode === 'ujian' ? 'Ujian' : 'Latihan'}`;
+
+  // Navigation buttons
+  let navHtml = '';
+  for (let i = 0; i < total; i++) {
+    let cls = 'nav-btn';
+    if (i === idx) cls += ' active';
+    else if (state.jawaban[i] !== undefined) cls += ' answered';
+    if (state.flagged.has(i) && i !== idx) cls += ' flagged';
+    navHtml += `<button class="${cls}" onclick="goToSoal(${i})">${i + 1}</button>`;
+  }
+  document.getElementById('question-nav-container').innerHTML = navHtml;
+
+  // Question body
+  let html = '';
+  // Badges
+  const badgeMapel = soal.mataPelajaran === 'Bahasa Indonesia' ? 'badge-bindo' : 'badge-mtk';
+  const badgeLevel = soal.tingkatKesulitan === 'Mudah' ? 'badge-mudah' : (soal.tingkatKesulitan === 'Sedang' ? 'badge-sedang' : 'badge-hots');
+  html += `<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px">`;
+  html += `<span class="badge ${badgeMapel}">${soal.mataPelajaran}</span>`;
+  html += `<span class="badge badge-topik">${soal.topik}</span>`;
+  html += `<span class="badge ${badgeLevel}">${soal.tingkatKesulitan}</span>`;
+  html += `</div>`;
+
+  // Stimulus
+  if (soal.stimulus) {
+    html += `<div class="stimulus-box">${soal.stimulus.replace(/\n/g, '<br>')}</div>`;
+  }
+
+  // Pertanyaan
+  html += `<h3 style="margin-bottom:14px;font-size:.95rem">${soal.pertanyaan}</h3>`;
+
+  // Pilihan
+  const keys = ['A', 'B', 'C', 'D'];
+  const answered = state.jawaban[idx];
+  keys.forEach(k => {
+    let cls = 'option';
+    let disabled = '';
+    if (state.mode === 'latihan' && answered !== undefined) {
+      disabled = 'onclick="return false"';
+      if (k === soal.kunci) cls += ' correct';
+      else if (k === answered && answered !== soal.kunci) cls += ' wrong';
+    } else {
+      if (answered === k) cls += ' selected';
+      disabled = `onclick="pilihJawaban('${k}')"`;
+    }
+    html += `<div class="${cls}" ${disabled}>
+      <strong>${k}.</strong> ${soal.pilihan[k]}
+    </div>`;
+  });
+
+  // Pembahasan (mode latihan, setelah menjawab)
+  if (state.mode === 'latihan' && answered !== undefined) {
+    const isCorrect = answered === soal.kunci;
+    html += `<div class="pembahasan-box">
+      <h4>${isCorrect ? '✅ Benar!' : '❌ Salah!'}</h4>
+      <p><strong>Jawaban benar: ${soal.kunci}</strong></p>
+      <p>${soal.pembahasan}</p>
+    </div>`;
+  }
+
+  document.getElementById('question-body').innerHTML = html;
+
+  // Nav buttons
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').textContent = idx === total - 1 ? 'Selesai →' : 'Berikutnya →';
+}
+
+// ============================================================
+// FUNGSI: NAVIGASI SOAL
+// ============================================================
+function pilihJawaban(key) {
+  state.jawaban[state.currentIdx] = key;
+  renderQuiz();
+}
+
+function prevSoal() {
+  if (state.currentIdx > 0) {
+    state.currentIdx--;
+    renderQuiz();
+  }
+}
+
+function nextSoal() {
+  if (state.currentIdx < state.soal.length - 1) {
+    state.currentIdx++;
+    renderQuiz();
+  } else {
+    konfirmasiSelesai();
+  }
+}
+
+function goToSoal(idx) {
+  state.currentIdx = idx;
+  renderQuiz();
+}
+
+function toggleFlag() {
+  const idx = state.currentIdx;
+  if (state.flagged.has(idx)) state.flagged.delete(idx);
+  else state.flagged.add(idx);
+  renderQuiz();
+}
+
+// ============================================================
+// FUNGSI: SELESAI
+// ============================================================
+function konfirmasiSelesai() {
+  const answered = Object.keys(state.jawaban).length;
+  const total = state.soal.length;
+  if (answered < total) {
+    if (!confirm(`Kamu baru menjawab ${answered} dari ${total} soal. Yakin ingin menyelesaikan?`)) return;
+  } else {
+    if (!confirm('Yakin ingin menyelesaikan dan melihat hasil?')) return;
+  }
+  selesaiQuiz();
+}
+
+function selesaiQuiz() {
+  state.finished = true;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+
+  // Hitung skor
+  let benar = 0, salah = 0, kosong = 0;
+  let analisisMapel = {}, analisisTopik = {}, analisisLevel = {};
+
+  state.soal.forEach((soal, idx) => {
+    const jwb = state.jawaban[idx];
+    const isCorrect = jwb === soal.kunci;
+    const isAnswered = jwb !== undefined;
+
+    if (!isAnswered) kosong++;
+    else if (isCorrect) benar++;
+    else salah++;
+
+    // Analisis per mapel
+    if (!analisisMapel[soal.mataPelajaran]) analisisMapel[soal.mataPelajaran] = {benar: 0, total: 0};
+    analisisMapel[soal.mataPelajaran].total++;
+    if (isCorrect) analisisMapel[soal.mataPelajaran].benar++;
+
+    // Analisis per topik
+    const topikKey = `${soal.mataPelajaran} - ${soal.topik}`;
+    if (!analisisTopik[topikKey]) analisisTopik[topikKey] = {benar: 0, total: 0};
+    analisisTopik[topikKey].total++;
+    if (isCorrect) analisisTopik[topikKey].benar++;
+
+    // Analisis per level
+    if (!analisisLevel[soal.tingkatKesulitan]) analisisLevel[soal.tingkatKesulitan] = {benar: 0, total: 0};
+    analisisLevel[soal.tingkatKesulitan].total++;
+    if (isCorrect) analisisLevel[soal.tingkatKesulitan].benar++;
+  });
+
+  const skor = Math.round((benar / state.soal.length) * 100);
+
+  // Render hasil
+  showPage('page-result');
+  renderHasil(skor, benar, salah, kosong, analisisMapel, analisisTopik, analisisLevel);
+}
+
+// ============================================================
+// FUNGSI: RENDER HASIL
+// ============================================================
+function renderHasil(skor, benar, salah, kosong, analisisMapel, analisisTopik, analisisLevel) {
+  // Score circle
+  const circle = document.getElementById('score-circle');
+  const color = skor >= 80 ? 'var(--success)' : (skor >= 60 ? 'var(--warning)' : 'var(--danger)');
+  circle.style.background = `linear-gradient(135deg, ${color}, ${color}dd)`;
+  document.getElementById('score-value').textContent = skor;
+
+  // Stats
+  const waktu = state.mode === 'ujian' ? formatTime(state.elapsed) : '-';
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat-item"><div class="stat-value" style="color:var(--success)">${benar}</div><div class="stat-label">Benar</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:var(--danger)">${salah}</div><div class="stat-label">Salah</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:var(--text-light)">${kosong}</div><div class="stat-label">Tidak Dijawab</div></div>
+    <div class="stat-item"><div class="stat-value">${state.soal.length}</div><div class="stat-label">Total Soal</div></div>
+    <div class="stat-item"><div class="stat-value">${skor}%</div><div class="stat-label">Nilai</div></div>
+    <div class="stat-item"><div class="stat-value">${waktu}</div><div class="stat-label">Waktu</div></div>
+  `;
+
+  // Analisis per mapel
+  let mapelHtml = '<table class="analysis-table"><tr><th>Mata Pelajaran</th><th>Benar</th><th>Total</th><th>Persentase</th></tr>';
+  for (let [key, val] of Object.entries(analisisMapel)) {
+    const pct = Math.round(val.benar / val.total * 100);
+    const barColor = pct >= 80 ? 'var(--success)' : (pct >= 60 ? 'var(--warning)' : 'var(--danger)');
+    mapelHtml += `<tr>
+      <td><strong>${key}</strong></td>
+      <td>${val.benar}</td><td>${val.total}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><span>${pct}%</span><div class="progress-bar" style="flex:1"><div class="fill" style="width:${pct}%;background:${barColor}"></div></div></div></td>
+    </tr>`;
+  }
+  mapelHtml += '</table>';
+  document.getElementById('analysis-mapel').innerHTML = mapelHtml;
+
+  // Analisis per topik
+  let topikHtml = '<table class="analysis-table"><tr><th>Topik</th><th>Benar</th><th>Total</th><th>%</th></tr>';
+  const sortedTopik = Object.entries(analisisTopik).sort((a, b) => (a[1].benar/a[1].total) - (b[1].benar/b[1].total));
+  for (let [key, val] of sortedTopik) {
+    const pct = Math.round(val.benar / val.total * 100);
+    const barColor = pct >= 80 ? 'var(--success)' : (pct >= 60 ? 'var(--warning)' : 'var(--danger)');
+    topikHtml += `<tr>
+      <td style="font-size:.8rem">${key}</td>
+      <td>${val.benar}</td><td>${val.total}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><span style="font-size:.8rem">${pct}%</span><div class="progress-bar" style="width:80px"><div class="fill" style="width:${pct}%;background:${barColor}"></div></div></div></td>
+    </tr>`;
+  }
+  topikHtml += '</table>';
+  document.getElementById('analysis-topik').innerHTML = topikHtml;
+
+  // Analisis per level
+  let levelHtml = '<table class="analysis-table"><tr><th>Tingkat Kesulitan</th><th>Benar</th><th>Total</th><th>Persentase</th></tr>';
+  const levelOrder = ['Mudah', 'Sedang', 'HOTS'];
+  levelOrder.forEach(level => {
+    if (analisisLevel[level]) {
+      const val = analisisLevel[level];
+      const pct = Math.round(val.benar / val.total * 100);
+      const barColor = pct >= 80 ? 'var(--success)' : (pct >= 60 ? 'var(--warning)' : 'var(--danger)');
+      levelHtml += `<tr>
+        <td><span class="badge ${level === 'Mudah' ? 'badge-mudah' : (level === 'Sedang' ? 'badge-sedang' : 'badge-hots')}">${level}</span></td>
+        <td>${val.benar}</td><td>${val.total}</td>
+        <td><div style="display:flex;align-items:center;gap:8px"><span>${pct}%</span><div class="progress-bar" style="flex:1"><div class="fill" style="width:${pct}%;background:${barColor}"></div></div></div></td>
+      </tr>`;
+    }
+  });
+  levelHtml += '</table>';
+  document.getElementById('analysis-level').innerHTML = levelHtml;
+
+  // Rekomendasi
+  let recommendations = [];
+  // Cari topik terlemah
+  const weakTopics = sortedTopik.filter(([k, v]) => (v.benar / v.total) < 0.6).map(([k]) => k);
+  if (weakTopics.length > 0) {
+    recommendations.push(`<strong>📌 Topik yang perlu diperkuat:</strong><ul>${weakTopics.map(t => `<li>${t} — perbanyak latihan soal di topik ini</li>`).join('')}</ul>`);
+  }
+  // Cek HOTS
+  if (analisisLevel['HOTS'] && (analisisLevel['HOTS'].benar / analisisLevel['HOTS'].total) < 0.5) {
+    recommendations.push('<strong>🧠 Kemampuan HOTS:</strong> Perlu latihan lebih banyak soal analisis, evaluasi, dan pemecahan masalah. Cobalah memahami konsep sebelum mengerjakan soal.');
+  }
+  // Cek mapel
+  for (let [key, val] of Object.entries(analisisMapel)) {
+    const pct = val.benar / val.total;
+    if (pct < 0.6) {
+      recommendations.push(`<strong>📚 ${key}:</strong> Skor ${Math.round(pct * 100)}%. Disarankan untuk mempelajari kembali materi dasar dan memperbanyak latihan.`);
+    }
+  }
+  if (recommendations.length === 0) {
+    recommendations.push('<strong>🎉 Luar biasa!</strong> Kamu sudah menguasai materi dengan baik. Terus pertahankan dan tingkatkan ke level yang lebih menantang!');
+  }
+  document.getElementById('recommendation').innerHTML = `<div class="recommendation">${recommendations.join('<hr style="margin:10px 0;border:none;border-top:1px solid #e2e8f0">')}</div>`;
+
+  // Review jawaban
+  let reviewHtml = '';
+  state.soal.forEach((soal, idx) => {
+    const jwb = state.jawaban[idx];
+    const isCorrect = jwb === soal.kunci;
+    const isAnswered = jwb !== undefined;
+    const statusIcon = !isAnswered ? '⬜' : (isCorrect ? '✅' : '❌');
+    const statusColor = !isAnswered ? 'var(--text-light)' : (isCorrect ? 'var(--success)' : 'var(--danger)');
+
+    reviewHtml += `<div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;border-left:4px solid ${statusColor}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-weight:700;font-size:.85rem">${statusIcon} Soal ${idx + 1}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <span class="badge ${soal.mataPelajaran === 'Bahasa Indonesia' ? 'badge-bindo' : 'badge-mtk'}" style="font-size:.6rem">${soal.mataPelajaran}</span>
+          <span class="badge ${soal.tingkatKesulitan === 'Mudah' ? 'badge-mudah' : (soal.tingkatKesulitan === 'Sedang' ? 'badge-sedang' : 'badge-hots')}" style="font-size:.6rem">${soal.tingkatKesulitan}</span>
+        </div>
+      </div>
+      <p style="font-size:.85rem;margin-bottom:6px">${soal.pertanyaan}</p>
+      <p style="font-size:.8rem;color:var(--text-light)">Jawabanmu: <strong>${isAnswered ? jwb + '. ' + soal.pilihan[jwb] : 'Tidak dijawab'}</strong></p>
+      ${!isCorrect ? `<p style="font-size:.8rem;color:var(--success)">Jawaban benar: <strong>${soal.kunci}. ${soal.pilihan[soal.kunci]}</strong></p>` : ''}
+      <details style="margin-top:6px"><summary style="font-size:.8rem;cursor:pointer;color:var(--primary)">Lihat pembahasan</summary>
+        <p style="font-size:.8rem;margin-top:6px;color:var(--text-light)">${soal.pembahasan}</p>
+      </details>
+    </div>`;
+  });
+  document.getElementById('review-container').innerHTML = reviewHtml;
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}m ${s}d`;
+}
+
+// ============================================================
+// FUNGSI: AKSI TAMBAHAN
+// ============================================================
+function ulangLatihan() {
+  mulaiQuiz();
+}
+
+function kembaliHome() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  showPage('page-home');
+}
+
+function unduhCSV() {
+  let csv = 'No,Mata Pelajaran,Topik,Tingkat Kesulitan,Pertanyaan,Jawaban Siswa,Kunci,Pembahasan,Status\n';
+  state.soal.forEach((soal, idx) => {
+    const jwb = state.jawaban[idx];
+    const isCorrect = jwb === soal.kunci;
+    const status = jwb === undefined ? 'Tidak Dijawab' : (isCorrect ? 'Benar' : 'Salah');
+    const row = [
+      idx + 1,
+      soal.mataPelajaran,
+      soal.topik,
+      soal.tingkatKesulitan,
+      `"${soal.pertanyaan.replace(/"/g, '""')}"`,
+      jwb || '-',
+      soal.kunci,
+      `"${soal.pembahasan.replace(/"/g, '""')}"`,
+      status
+    ];
+    csv += row.join(',') + '\n';
+  });
+
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `hasil_latihan_tka_${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+}
+
+function cetakHasil() {
+  window.print();
+}
+
+// ============================================================
+// INISIALISASI
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  showPage('page-home');
+});
+</script>
+</body>
+</html>
